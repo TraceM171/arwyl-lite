@@ -50,26 +50,16 @@ A file that does not fit one of these is either misplaced or the taxonomy is mis
 
 ### Why the kinds matter
 
-Each kind has a different update cadence. Mixing kinds in one file means every reader needs every update:
-
-- A *model* changes when the design changes (rarely).
-- A *status* changes when the system changes (often).
-- A *decision* changes when the choice is revisited (rarely — but it must be *possible*, in place).
-- An *audit* changes when the dated event is reopened (almost never).
-- A *pattern* changes when a better way is found (occasionally).
-
-A file that mixes a model and a status forces a reader to verify, on every read, which parts are still true. A file that mixes a model and a pattern forces the reader to skip the recipes when they only want the design.
+Mixing kinds in one file means every reader needs every update: a file mixing a model and a status forces the reader to verify, on every read, which parts are still true; a file mixing a model and a pattern forces the reader to skip the recipes when they only want the design.
 
 ### Decision vs. Audit — the distinction that matters most
 
-These two are the easiest to confuse and the most damaging to confuse, because they have **opposite** update rules: a decision is edited in place forever; an audit is never edited again.
+The easiest pair to confuse, and the most damaging, because they have **opposite** update rules:
 
-- **Decision** answers *"what did we choose, and is it still true?"* It is **living**. When the choice is revisited — reaffirmed, adjusted, or overturned — you **edit the decision file in place**.
-- **Audit** answers *"what happened on that date?"* It is **frozen**. The investigation, the evidence gathered, the options priced that day, the incident timeline.
+- **Decision** answers *"what did we choose, and is it still true?"* **Living** — edited in place when revisited (reaffirmed, adjusted, overturned).
+- **Audit** answers *"what happened on that date?"* **Frozen** — the investigation, evidence, and timeline as they stood that day, never edited again.
 
-An investigation that *reaches* a conclusion produces **both**: a dated audit holding the deliberation, and a decision file holding the conclusion. The audit is the transcript; the decision is the verdict. The verdict is what future readers need, and it must be updatable without opening a new file.
-
-**The failure this prevents:** if the conclusion only lives in an append-only audit, then re-examining it can't update anything — it can only spawn *another* dated file. Do that three times and "what did we decide?" costs four file reads and a mental patch-merge, with nothing marking which answer is live. A pricing figure corrected in a follow-up audit is stated *nowhere current*. If you are about to write a dated file whose purpose is to correct a fact in an earlier dated file, stop: that fact belongs in a decision or model file that you edit directly.
+An investigation that *reaches* a conclusion produces **both**: the dated audit is the transcript, the decision file is the verdict — and the verdict must be updatable without opening a new file. Otherwise re-examining a conclusion can only spawn *another* dated file, and "what did we decide?" costs N file reads with nothing marking which answer is live. If you're about to write a dated file to correct a fact in an earlier one, stop — that fact belongs in a decision or model file, edited directly.
 
 Rule of thumb: **if a reader would ask "is this still true?", it is not an audit.**
 
@@ -125,7 +115,7 @@ Adding the Decision kind only helps if the other places rationale used to accumu
 
 So `stack.md` reads **"Notes: AFFiNE — `decision-notes-app.md`"**, not "AFFiNE (MIT, better mobile than AppFlowy, OIDC on self-hosted CE)". The moment a comparison against an alternative appears in `stack.md` or an index, it has drifted — that sentence is the decision file's opening line, and now there are two of it.
 
-**A ground rule in `stack.md` is a decision too.** "Everything is a container" with a named list of allowed exceptions is a project-wide choice with reasoning and rejected alternatives — it belongs in a top-level `decision-<topic>.md`, with `stack.md` stating the rule and linking. Otherwise the next question that tests the rule ("should this backup job be a container or bare-host?") has nowhere to record its answer, and it gets argued in a dated audit that nobody will find the next time it comes up. **A decision that *applies* an existing ground rule to a specific case is its own decision file** in the governing domain, linking up to the ground rule — not an amendment to `stack.md` and not a paragraph buried in an audit.
+**A ground rule in `stack.md` is a decision too.** "Everything is a container," with named exceptions, is a project-wide choice with reasoning and rejected alternatives — it belongs in a top-level `decision-<topic>.md`, with `stack.md` stating the rule and linking. A later decision that *applies* the ground rule to a specific case gets its own decision file in the governing domain, linking up — not an amendment to `stack.md`, not a paragraph in an audit.
 - **Rejected alternatives belong here**, not only in the audit — "why not X?" is the single most re-asked question, and re-deriving the answer from primary sources because it wasn't written down currently is pure waste.
 - A decision file is **not** a design doc. It records the choice and the why. *How the thing is built* is the model; *how to operate it* is a pattern.
 
@@ -175,9 +165,7 @@ The files at the top of the knowledge tree are the only ones read by every sessi
 
 If you find yourself adding a new top-level file, ask: **which domain does it belong to?** If the answer is "none, it's its own thing", the project probably needs a new domain, not a new top-level file.
 
-**Cross-cutting decisions live at top level. Domain-scoped ones do not.** The test is scope, not importance: *does this choice constrain work in more than one domain?* A rule like "everything runs as a container" or "every service authenticates through the central IdP" is checked by whoever touches services, infrastructure, *and* security — it belongs at top level, where every session's index read reaches it. A rule like "this domain's backups use retention policy X" governs one domain and belongs in it.
-
-Getting this wrong buries the constraint. Filing a project-wide decision inside "the closest domain" makes it reachable only by domain navigation — and by definition, the tasks it constrains are mostly in *other* domains, whose readers never navigate there. That is precisely the burial "Place for retrieval, not just for kind" (below) exists to prevent, so the two rules must agree: a decision that governs everywhere gets a home everyone reads.
+**Cross-cutting decisions live at top level. Domain-scoped ones do not.** The test is scope, not importance: *does this choice constrain work in more than one domain?* A rule like "everything runs as a container" or "every service authenticates through the central IdP" is checked by whoever touches services, infrastructure, *and* security — it belongs at top level, where every session's index read reaches it. A rule like "this domain's backups use retention policy X" governs one domain and belongs in it. Filing a project-wide decision inside "the closest domain" instead buries it — reachable only by domain navigation, when the tasks it constrains are mostly in *other* domains (see "Place for retrieval" below).
 
 ### Cross-cutting knowledge that has no domain
 
@@ -223,9 +211,7 @@ The per-X checklist and the "models contain no recipes" rule meet here, and gett
 - **In the per-X file:** one-off commands and operational facts — "health check: `curl localhost:9567/metrics`", "restarting requires `stop_grace_period: 30s` or the FUSE mount wedges". Things a reader needs *while looking at this instance*.
 - **In a pattern file:** any **multi-step procedure with an order** — first deploy, bootstrap, migration, recovery, rotation. If it has numbered steps and a definition of done, it is a pattern, no matter how instance-specific it is.
 
-Where the pattern goes: **if the procedure is a per-instance variation of a generic one, it belongs with the generic one**, not in a file of its own. `operations/add-service.md` covers deploying a service; the AFFiNE-specific bootstrap quirks are a section in it, or — once instance variations genuinely outgrow one file — `operations/add-service-affine.md`, still recognizable as an extension of the same recipe.
-
-**What this rules out:** a `<service>-setup.md` per service, growing to 700 lines and shadowing `services/<service>.md`. That is a second per-X domain, split from the first by kind, and it forces every reader to check two files per service and every writer to guess which one a fact goes in. If a `-setup.md` file exists, its *steps* are a pattern and its *facts* belong in the per-X file — and a deploy that already happened and cannot be re-run is neither: it is a `deploy-YYYY-MM-*.md` audit.
+Where the pattern goes: **if the procedure is a per-instance variation of a generic one, it belongs with the generic one**, not in a file of its own. `operations/add-service.md` covers deploying a service; the AFFiNE-specific bootstrap quirks are a section in it, or — once instance variations genuinely outgrow one file — `operations/add-service-affine.md`, still recognizable as an extension of the same recipe. This rules out a `<service>-setup.md` per service growing to 700 lines and shadowing `services/<service>.md` — a second per-X domain split from the first by kind. Its *steps* are a pattern, its *facts* belong in the per-X file, and a deploy that already happened and cannot be re-run is neither: it's a `deploy-YYYY-MM-*.md` audit.
 
 ## Content rules
 
@@ -269,26 +255,17 @@ When a fact in one file is relevant to another, link to the canonical source. Do
 
 ### Place for retrieval, not just for kind
 
-The six kinds and the domain structure answer *what kind of fact is this, and whose is it?* — and that fixes where a fact is **stored**. It does not, by itself, put the reader **there when the fact matters**. A fact filed in exactly the right place is still buried if nothing brings the reader to it at the moment of need. So placement carries a second question, asked at write time alongside the kind: **when will this be needed, and will it be reachable then?**
+The six kinds and domain structure fix where a fact is **stored**; they don't put the reader **there when it matters**. A fact filed correctly is still buried if nothing brings the reader to it. Three ways a stored fact reaches a future reader:
 
-There are only three ways a stored fact reaches a future reader:
+1. **Guaranteed reads** — `_basic.md`, `.local/_basic.md`, `status.md`, read every session: fits facts relevant regardless of task.
+2. **Domain navigation** — a domain's `_basic.md`, opened when a task touches that domain.
+3. **Links** — a pointer from a file the reader will open. The only bridge for a **cross-cutting** fact whose trigger lies outside its own domain.
 
-1. **Guaranteed reads** — the mandatory files (`_basic.md`, `.local/_basic.md`, `status.md`) are read every session. This surface fits facts that are relevant *regardless of task*.
-2. **Domain navigation** — the reader opens a domain's `_basic.md` when a task touches that domain. This fits facts scoped to one domain: whoever works there finds them.
-3. **Links** — a pointer from a file the reader *will* open to the file holding the fact. This is the only bridge for a **cross-cutting** fact whose trigger lies outside its own domain.
+The hard case is the third: a cross-cutting constraint (a budget rule, a style preference, a security limit) that must fire inside an *unrelated* task. Its correct-by-kind home (a top-level `decision-<topic>.md`, an owner preference in `.local/`) is reached only by navigation or a link — nobody picking a backup provider navigates to a cost policy on their own. **Filed correctly but linked from nowhere it applies is buried in practice.**
 
-The hard case is that third one: a cross-cutting constraint — a budget rule, a style or language preference, a security limit — that must fire inside an *unrelated* task. Its correct-by-kind home (a top-level `decision-<topic>.md`, an owner preference in `.local/`) is reached only by navigation or a link, and nobody working on "pick a backup provider" navigates to a cost policy on their own. **A cross-cutting constraint that is filed correctly but linked from nowhere it applies is buried in practice.**
+Two mitigations, not exclusive: if the constraint is **always-relevant**, put its one-line pointer in a guaranteed-read file (`_basic.md`'s "key decisions", or `.local/_basic.md`); **link it from the task sites it governs** (a `status.md` Open item, a per-X file, the domain `_basic.md` where it'll be needed). Either way, spend guaranteed-read space economically — full text only for the genuinely always-on few, a pointer everywhere else; an oversized mandatory file stops being read carefully and can silently truncate.
 
-Two mitigations — apply whichever fit; they are not exclusive:
-
-- **Always-relevant → put the pointer where reading is guaranteed.** If a constraint bears on tasks in every domain, its one-line pointer belongs in a guaranteed-read file: the top-level `_basic.md` "key decisions" list, or `.local/_basic.md` for an owner-scoped one. Do not rely on the reader choosing to navigate to it.
-- **Link it from the task sites it governs.** The `status.md` Open item, the per-X file, the domain `_basic.md` where a decision it constrains will be made — each links back to the constraint. The pointer costs one line and survives; it is the bridge the reader crosses without knowing to look for it.
-
-**But guaranteed-read space is finite — spend it, don't flood it.** The mandatory files get read *because* they are short. Stuff every constraint's full text into `_basic.md`/`.local/_basic.md` and they stop being read carefully — and an oversized mandatory file can silently truncate before the reader ever sees the end. The balance: the fact lives in its proper file; a *pointer* sits in the guaranteed-read index and at the task sites. Reserve full content in a mandatory file for the few constraints that are genuinely always-on. Place economically; let the links do the reach.
-
-That is the write-side. Its read-side complement lives in the consultation contract (`AGENTS.md`): **follow those cross-cutting pointers when a task could touch them.** The two sides meet at the link — placement makes the constraint reachable, consultation reaches for it. Neither is a license to bulk-read the tree: the point is to catch the *specific* constraint that bears on the task, not to read everything.
-
-**The mandatory set is itself a finite budget.** `AGENTS.md`'s transitive rule — a file marked "always read" pulls its own "always read" pointers into the mandatory set — is a floor that only ever grows. Every file in that closure is read *in full, every session*, so the bar for adding one is not "this is important" but "this bears on essentially every session, regardless of task." A file that only matters when writing code, or only when touching the running system, is a proactive-consultation target — opened when the task calls for it — not a mandatory read. This is the same economy as the pointer rule above, applied to the guaranteed-read set as a whole: keep it small enough that it is actually read.
+This is the write side. `AGENTS.md`'s consultation contract is the read side: follow cross-cutting pointers when a task could touch them, without bulk-reading the tree. And the mandatory set is itself a finite budget — `AGENTS.md`'s transitive "always read" rule only grows it, so the bar for adding a file is "bears on essentially every session," not "this is important."
 
 ### Recent-changes entries are pointers, not records
 
@@ -296,7 +273,7 @@ A `status.md` "recent changes" entry is **at most 300 characters and ends with a
 
 **Characters, not lines** — a line count is not a budget you can check. Hard-wrapped markdown turns one sentence plus a link into three physical lines, so "two lines" means different things to the writer, to the reviewer, and to the next pass, and every one of them re-litigates it. 300 characters of entry text (the whole entry, newlines collapsed to spaces) is unambiguous, wrap-independent, and countable. It is calibrated, not guessed: measured against a real consumer's 96-entry `status.md`, well-formed entries ran 74–272 characters while every entry a `reflect` pass had to trim ran 321–439 — an empty gap between the two populations, with 300 sitting in it.
 
-This is a hard budget, not a style preference, because it is the single most-violated rule in practice — the pressure to "just add the context here while I'm writing it" is present in every session, and it is exactly how `status.md` becomes a changelog nobody can read. **300 characters. Ends with a link. No exceptions for important changes** — importance is an argument for writing the record properly somewhere else, not for a bigger status entry.
+This is a hard budget, not a style preference — the single most-violated rule in practice, since "just add the context here while I'm writing it" is a pressure present in every session, and it's exactly how `status.md` becomes a changelog nobody can read. **No exceptions for important changes** — importance is an argument for writing the record properly elsewhere, not for a bigger entry.
 
 Knowing the rule is not sufficient and never has been: it is violated by writers who read it earlier in the same session, because the write happens under task pressure far from the reading. Count the entry when you write it. If the plugin's `knowledge-status-budget` hook is active it will count for you, at the moment of the write.
 
