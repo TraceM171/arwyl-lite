@@ -230,6 +230,9 @@ def find_git_repos(root, max_depth=3):
             for entry in entries:
                 if not entry.is_dir(follow_symlinks=False) or entry.name.startswith(".") or entry.name in _SKIP_DIR_NAMES:
                     continue
+                # A `.statusline-ignore` file opts a directory (and everything under it) out of the scan.
+                if os.path.exists(os.path.join(entry.path, ".statusline-ignore")):
+                    continue
                 if _is_repo_root(entry.path):
                     repos.append(entry.path)
                 else:
