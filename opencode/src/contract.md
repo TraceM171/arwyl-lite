@@ -1,16 +1,16 @@
-# Project AGENTS.md
+# Knowledge-tree contract (arwyl-lite)
 
-Agent entry point for this project. Defines the mandatory reads and the consultation contract for the knowledge tree.
+This project keeps a knowledge tree. This note defines the mandatory reads and the consultation contract for it.
 
 ## Mandatory reads
 
-These files must be read in full, every session, before doing anything else:
+These files must be read in full, every session, before doing anything else (the last line of this note names the ones that exist and are not empty — skip any other; with no such line, none exists yet):
 
 - `knowledge/_basic.md` — project index (subdirectory map, key decisions, philosophy)
 - `knowledge/.local/_basic.md` — owner-specific context (environment, accounts, collab rules)
 - `knowledge/status.md` — current deployment/project state
 
-**How this reaches you:** OpenCode loads this file natively as your project's `AGENTS.md` (or the global `~/.config/opencode/AGENTS.md`) — there is no hook, no character cap, no separate inlining step. The three knowledge files above are deliberately *not* pasted into this file the same way: `status.md` only grows, and a large file dropped into an always-loaded rules file can silently dominate context for no reason. So this file only points at them — read them yourself, in full, with your read tool, before doing anything else. If you don't actually see their content already in this conversation at the start of a session, don't assume it was preloaded — read it yourself.
+**How this reaches you:** the `arwyl-lite` plugin adds this note to every request in a project that has a `knowledge/` folder; no `AGENTS.md` is involved. The three knowledge files above are deliberately *not* pasted into it: `status.md` only grows, and a large file in an always-present note can silently dominate context for no reason. So this note only points at them: read them yourself, in full, with your read tool, before doing anything else. If you don't actually see their content already in this conversation (at the start of a session, or after a compaction whose summary does not carry them), don't assume it was preloaded: read it yourself.
 
 **Transitive rule:** if any mandatory file above, or any file subsequently opened, explicitly marks another file as "always read" or "mandatory", treat that file as mandatory too and read it before acting. The mandatory set is a closure — follow it at runtime, do not wait to be told. (Example: `knowledge/.local/_basic.md` says "Always read `collab.md`" — so `collab.md` is mandatory by transitivity and must be read on the first turn.)
 
@@ -44,7 +44,7 @@ The knowledge tree (`knowledge/**`, governed by the `knowledge-org` skill's rule
 
 ## Editing knowledge — the `knowledge-org` skill is mandatory reading first
 
-**Read the knowledge-organization rules in full before any edit to the knowledge tree, by invoking the `knowledge-org` skill.** Mandatory, not optional. It loads the same rules every time, regardless of whether this project uses the project-local or global copy of the skill.
+**Read the knowledge-organization rules in full before any edit to the knowledge tree, by invoking the `knowledge-org` skill.** Mandatory, not optional. The skill is the only copy of the rules: there is no `KNOWLEDGE_ORG.md` file in the project to look for.
 
 Triggers (any of these means you must read the rules first):
 

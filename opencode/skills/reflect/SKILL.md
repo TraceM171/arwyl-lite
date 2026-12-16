@@ -11,7 +11,7 @@ Use this skill when the user says "reflect" or asks to "capture what we've learn
 
 The user wants the agent to collect everything learned during the current session and update the knowledge base accordingly.
 
-Knowledge should already be captured inline as work happens, per AGENTS.md's "Capture as you go" — reflect is the end-of-session safety net for whatever didn't get written down live, not the primary capture mechanism. It's typically run once, near the end of a session, not after every few edits. A pass that finds little or nothing *new* to add is the expected steady state — but that's a separate question from whether what was already written live is duplicated or misfiled. Check both; don't let "everything was already captured" skip the audit in step 1 below.
+Knowledge should already be captured inline as work happens, per the knowledge-tree contract's "Capture as you go" — reflect is the end-of-session safety net for whatever didn't get written down live, not the primary capture mechanism. It's typically run once, near the end of a session, not after every few edits. A pass that finds little or nothing *new* to add is the expected steady state — but that's a separate question from whether what was already written live is duplicated or misfiled. Check both; don't let "everything was already captured" skip the audit in step 1 below.
 
 ## Workflow
 

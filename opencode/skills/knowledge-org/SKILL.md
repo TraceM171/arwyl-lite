@@ -265,7 +265,7 @@ The hard case is the third: a cross-cutting constraint (a budget rule, a style p
 
 Two mitigations, not exclusive: if the constraint is **always-relevant**, put its one-line pointer in a guaranteed-read file (`_basic.md`'s "key decisions", or `.local/_basic.md`); **link it from the task sites it governs** (a `status.md` Open item, a per-X file, the domain `_basic.md` where it'll be needed). Either way, spend guaranteed-read space economically — full text only for the genuinely always-on few, a pointer everywhere else; an oversized mandatory file stops being read carefully and can silently truncate.
 
-This is the write side. `AGENTS.md`'s consultation contract is the read side: follow cross-cutting pointers when a task could touch them, without bulk-reading the tree. And the mandatory set is itself a finite budget — `AGENTS.md`'s transitive "always read" rule only grows it, so the bar for adding a file is "bears on essentially every session," not "this is important."
+This is the write side. The knowledge-tree contract's consultation rules (injected by the `arwyl-lite` plugin) are the read side: follow cross-cutting pointers when a task could touch them, without bulk-reading the tree. And the mandatory set is itself a finite budget — the contract's transitive "always read" rule only grows it, so the bar for adding a file is "bears on essentially every session," not "this is important."
 
 ### Recent-changes entries are pointers, not records
 
@@ -275,7 +275,7 @@ A `status.md` "recent changes" entry is **at most 300 characters and ends with a
 
 This is a hard budget, not a style preference — the single most-violated rule in practice, since "just add the context here while I'm writing it" is a pressure present in every session, and it's exactly how `status.md` becomes a changelog nobody can read. **No exceptions for important changes** — importance is an argument for writing the record properly elsewhere, not for a bigger entry.
 
-Knowing the rule is not sufficient and never has been: it is violated by writers who read it earlier in the same session, because the write happens under task pressure far from the reading. Count the entry when you write it. If the plugin's `knowledge-status-budget` hook is active it will count for you, at the moment of the write.
+Knowing the rule is not sufficient and never has been: it is violated by writers who read it earlier in the same session, because the write happens under task pressure far from the reading. Count the entry when you write it. The `arwyl-lite` plugin counts for you, at the moment of the write: a write or edit of `knowledge/status.md` with an over-budget entry comes back with a `[status-budget]` note.
 
 What does *not* go in a status entry, ever: root cause, evidence, what was tried, verification steps, next steps, security narrative, rationale. Each of those has a home:
 
@@ -290,7 +290,7 @@ If you cannot say it in 300 characters, the record is missing — go write it, t
 
 **Ordering:** newest first, strictly. An entry inserted out of order is invisible — readers scan until the dates stop being new and stop there.
 
-This matters most for facts captured live, mid-task, rather than during a dedicated `reflect`/`curate` pass — see `AGENTS.md`'s "Capture as you go" for the live-capture discipline this enables.
+This matters most for facts captured live, mid-task, rather than during a dedicated `reflect`/`curate` pass — see the knowledge-tree contract's "Capture as you go" for the live-capture discipline this enables.
 
 ### Open entries are pointers, not plans
 
@@ -319,7 +319,7 @@ An investigation's current best answer is not the same as a confirmed fact, even
 
 `status.md`'s Open line may still name the open question and link to where it is being worked — that is a session-resuming pointer, not a conclusion, and it does not change across revisions. It must not carry the candidate's name: that is the part that keeps changing. Propagate the candidate to `status.md`, `phases.md`, and any domain `_basic.md` it touches once it has cleared the check above — not on every revision.
 
-**The failure this prevents:** a session that fans an unchecked guess out to every governing file, then repeats the fan-out on each reversal, pays in duplicated writes and in readers who trust a conclusion that is still moving. See `AGENTS.md`'s "Capture as you go" for the live-capture trigger this backs.
+**The failure this prevents:** a session that fans an unchecked guess out to every governing file, then repeats the fan-out on each reversal, pays in duplicated writes and in readers who trust a conclusion that is still moving. See the knowledge-tree contract's "Capture as you go" for the live-capture trigger this backs.
 
 ### Dated files are append-only
 

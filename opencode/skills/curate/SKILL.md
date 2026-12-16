@@ -1,15 +1,15 @@
 ---
 name: curate
-description: Perform a thorough, whole-tree audit and cleanup of the knowledge base, restructuring it if needed to conform to KNOWLEDGE_ORG.md. Use when the user says "curate" or asks for a deep knowledge cleanup/audit — typically after many reflect runs have left the knowledge tree degraded. Run much less often than reflect; expect it to take longer since it is a thorough pass over the entire tree, not an incremental update.
+description: Perform a thorough, whole-tree audit and cleanup of the knowledge base, restructuring it if needed to conform to the `knowledge-org` skill. Use when the user says "curate" or asks for a deep knowledge cleanup/audit — typically after many reflect runs have left the knowledge tree degraded. Run much less often than reflect; expect it to take longer since it is a thorough pass over the entire tree, not an incremental update.
 ---
 
 # Curate Skill
 
-Use this skill when the user says "curate" or asks for a deep cleanup, audit, or restructure of the knowledge base. Curate is reflect's big brother: reflect appends one session's learnings incrementally; curate re-examines everything already in the tree and brings it back into line with `KNOWLEDGE_ORG.md`, restructuring where needed.
+Use this skill when the user says "curate" or asks for a deep cleanup, audit, or restructure of the knowledge base. Curate is reflect's big brother: reflect appends one session's learnings incrementally; curate re-examines everything already in the tree and brings it back into line with the `knowledge-org` skill, restructuring where needed.
 
 ## When Invoked
 
-The user wants a thorough top-to-bottom review of the entire knowledge tree, not just recent changes. This is typically requested after many `reflect` runs have accumulated drift: duplicated facts, misplaced files, stale status masquerading as model content, mega-files, missing `_basic.md`s, broken kind boundaries, and similar rot. Curate has authority to fully restructure the tree when the current shape no longer fits, per the "Restructuring" section of `KNOWLEDGE_ORG.md`.
+The user wants a thorough top-to-bottom review of the entire knowledge tree, not just recent changes. This is typically requested after many `reflect` runs have accumulated drift: duplicated facts, misplaced files, stale status masquerading as model content, mega-files, missing `_basic.md`s, broken kind boundaries, and similar rot. Curate has authority to fully restructure the tree when the current shape no longer fits, per the "Restructuring" section of the `knowledge-org` skill.
 
 This is a heavier operation than reflect: expect to read every file in the tree, not skim it. The audit's value comes from careful judgment on ambiguous classification calls, not speed.
 
@@ -32,7 +32,7 @@ This is not hypothetical: it is the observed failure mode. A curate run at the e
 So, in order of preference:
 
 1. **Best — run curate in a fresh session.** No memory of writing any of it. If the user invokes curate at the end of a heavy session, say so and offer to defer it: *"I wrote most of today's knowledge — a curate in a fresh session will catch things I'll rationalize. Want me to run it now anyway, or next session?"* Ask; don't refuse.
-2. **Next best — delegate the audit to a subagent.** If the harness supports dispatching one (OpenCode: a `subagent`-mode agent invoked via the `task` tool), dispatch it with instructions to invoke the `knowledge-org` skill and audit the whole tree and report findings, and give it *no* narrative about the session. It reads what is actually on disk, not what you meant to write. Then act on its findings yourself.
+2. **Next best — delegate the audit to a subagent.** If the harness has one, spawn a general-purpose agent with instructions to invoke the `knowledge-org` skill and audit the whole tree and report findings, and give it *no* narrative about the session. It reads what is actually on disk, not what you meant to write. Then act on its findings yourself.
 3. **If auditing your own session's writes anyway** — audit them **first and hardest**. For each one ask: *"if I found this file in a tree I had never seen, would I accept it?"* Not "did I have a good reason?" — you did, and it doesn't matter. The reader will not have your reason.
 
 Never skip curate because it might be self-review. A compromised pass beats no pass. Just name the limitation in the step 8 report.
@@ -43,9 +43,9 @@ Never skip curate because it might be self-review. A compromised pass beats no p
 
 **Invoke the `knowledge-org` skill.** That is how you read the rules — every judgment made later in this workflow is a rule from it applied to a specific file — do not rely on memory of the rules.
 
-Do **not** go looking for a bare `KNOWLEDGE_ORG.md` file on disk. This template ships the org rules only as the `knowledge-org` skill (`.opencode/skills/knowledge-org/SKILL.md`, or the global copy under `~/.config/opencode/skills/`) — there is no separate top-level file to find, and guessing at one wastes tool calls on a path that doesn't exist.
+Do **not** go looking for a `KNOWLEDGE_ORG.md` file on disk: the org rules exist only as the `knowledge-org` skill, which the `arwyl-lite` plugin registers. There is no separate file to find, and guessing at a path wastes tool calls.
 
-`AGENTS.md`'s rules are already in context — OpenCode loads it natively at session start.
+The knowledge-tree contract (the mandatory reads and the consultation rules) is already in context: the `arwyl-lite` plugin adds it to every request.
 
 ### 2. Inventory the entire tree
 
@@ -53,7 +53,7 @@ Do **not** go looking for a bare `KNOWLEDGE_ORG.md` file on disk. This template 
 - For each file, note: path, apparent kind (index / status / model / audit / pattern), size, last-modified.
 - Flag anything that doesn't fit the six kinds, or that lives outside the expected `knowledge/<domain>/` shape, for step 3.
 
-### 3. Audit each file against KNOWLEDGE_ORG.md
+### 3. Audit each file against the `knowledge-org` skill
 
 Read every file and check it against each rule, not just the ones that seem obviously violated:
 
@@ -67,12 +67,12 @@ Read every file and check it against each rule, not just the ones that seem obvi
   - **A decision reachable only by reading N dated files in order.** That is the failure the Decision kind exists to end. Create the decision file, state the current answer + current reasoning + rejected alternatives, link the audits.
 - **Duplication** — does a fact appear in more than one file? Identify the canonical home (`status.md` for state, `decision-<topic>.md` for a choice in force, a dated audit for history, one model file for reference) and convert the others to links.
 - **Placement** — is the file in the right domain? Is anything sitting at top level that should be inside a domain?
-- **Retrievability of cross-cutting constraints** — for a budget rule, a security limit, a style/language preference, or any decision that governs work *across* domains, ask not just "is it filed under the right kind?" but "will the reader arrive here when it applies?" Check both directions, per `KNOWLEDGE_ORG.md`'s "Place for retrieval, not just for kind":
+- **Retrievability of cross-cutting constraints** — for a budget rule, a security limit, a style/language preference, or any decision that governs work *across* domains, ask not just "is it filed under the right kind?" but "will the reader arrive here when it applies?" Check both directions, per the `knowledge-org` skill's "Place for retrieval, not just for kind":
   - **Under-linked** — a cross-cutting constraint whose only home is a top-level `decision-*.md` or a `.local/` preference, with no pointer from a guaranteed-read file *and* none from the task sites it governs (`status.md` Open items, the per-X files, the domain indexes where a constrained decision will land). Correctly filed, but nobody navigates to it from the task that trips it. Add the missing pointers.
   - **Over-stuffed (the inverse)** — a guaranteed-read file (`_basic.md`, `.local/_basic.md`) that has accreted the full text of many constraints until it is too long to be read carefully, diluting the mandatory-read budget. Pull the bodies out to their proper files; leave one-line pointers. Both directions are the same failure — the mandatory files must stay short *and* the cross-cutting facts must stay reachable, and the link is what reconciles them.
 - **Naming** — `kebab-case.md`; dated files are `<prefix>-YYYY-MM[-DD][-descriptor].md` with the prefix from the closed list (`audit-`/`incident-`/`deploy-`/`upgrade-`) and the **prefix before the date**; decisions are `decision-<topic>.md` with no date; no `-v2` / `-final` / `-new` suffixes. Descriptor-first names (`domain-cutover-2026-06.md`) are violations — `git mv` them.
 
-  **The day-component check is mechanical — run it, do not apply it by eye.** The day is required only *conditionally* (`KNOWLEDGE_ORG.md`: when more than one record of that prefix can land in the same month, or when the day is itself the identifier), and a conditional rule applied by eye turns into "fix the cluster I noticed." Enumerate instead — per directory, group dated files by `prefix-YYYY-MM` and flag every group with more than one member whose names lack a day:
+  **The day-component check is mechanical — run it, do not apply it by eye.** The day is required only *conditionally* (the `knowledge-org` skill: when more than one record of that prefix can land in the same month, or when the day is itself the identifier), and a conditional rule applied by eye turns into "fix the cluster I noticed." Enumerate instead — per directory, group dated files by `prefix-YYYY-MM` and flag every group with more than one member whose names lack a day:
 
   ```sh
   for d in knowledge knowledge/*/ knowledge/.local/; do
@@ -90,9 +90,9 @@ Read every file and check it against each rule, not just the ones that seem obvi
 - **Mega-files** — any file that can't be summarized in one sentence, or that clearly bundles unrelated topics, is a split candidate. **Do not let a file's title do the summarizing** — "AFFiNE setup" reads like one topic while the file holds a deploy recipe, an admin pattern, and a root-cause analysis. Test against the *index's own description* of the file: if the `_basic.md` entry needs "X + Y + Z" or a comma-separated list of five things to describe it, that is the split list, already written for you. Length is a hint, not the test: past ~300 lines, look harder; past ~500, assume it splits until proven otherwise.
 
   **This heuristic applies to *living* files only** — models, patterns, indexes, `status.md`, decisions. It does **not** apply to a closed dated record. The failure mode the mega-file rule exists to prevent is the file that *grows by appending*, and that cannot happen to an append-only file that is already closed: nothing more will be added to it. Splitting one rewrites frozen history for navigability, which the append-only rule elsewhere tells you not to do. A 700-line `deploy-2026-06-*.md` is not a defect — if it is hard to navigate, add headings. Say so explicitly in the step 8 report when you leave a large dated file alone, so the next pass does not re-litigate it from scratch.
-- **Per-X convention** — collections of similar instances (services, integrations, environments) each get their own file; flag any that got merged into one. Also flag the **inverse**: two files covering the *same* instance split by kind (`services/x.md` + `operations/x-setup.md`). Per `KNOWLEDGE_ORG.md`'s "Per-X files link to recipes", the steps belong with the generic recipe they extend and the facts belong in the per-X file — a per-service shadow file is not a valid home for either.
+- **Per-X convention** — collections of similar instances (services, integrations, environments) each get their own file; flag any that got merged into one. Also flag the **inverse**: two files covering the *same* instance split by kind (`services/x.md` + `operations/x-setup.md`). Per the `knowledge-org` skill's "Per-X files link to recipes", the steps belong with the generic recipe they extend and the facts belong in the per-X file — a per-service shadow file is not a valid home for either.
 
-  **Do not mistake the sanctioned shape for this violation.** `operations/add-service-affine.md` — an instance-specific *extension of `operations/add-service.md`*, holding the ordered procedure, next to `services/affine.md` holding the facts — is exactly what `KNOWLEDGE_ORG.md` prescribes, not a shadow file. The distinguishing test is not "two files mention the same instance"; it is **whether the steps file is recognizable as an extension of a generic recipe that exists**. `add-service-<x>.md` beside `add-service.md`: correct, leave it. A free-floating `<x>-setup.md` extending nothing: violation, fold it in.
+  **Do not mistake the sanctioned shape for this violation.** `operations/add-service-affine.md` — an instance-specific *extension of `operations/add-service.md`*, holding the ordered procedure, next to `services/affine.md` holding the facts — is exactly what the `knowledge-org` skill prescribes, not a shadow file. The distinguishing test is not "two files mention the same instance"; it is **whether the steps file is recognizable as an extension of a generic recipe that exists**. `add-service-<x>.md` beside `add-service.md`: correct, leave it. A free-floating `<x>-setup.md` extending nothing: violation, fold it in.
 
   **The shadow-file prohibition is about splitting one instance *by kind* — it does not exempt an oversized per-X *model* from the mega-file check.** A 350-line per-X file whose `_basic.md` entry needs a five- or six-clause list to describe it is still a split candidate: lift the shared design up into the domain model and leave the per-X file the instance-specific residue, or at minimum flag it in step 8. "It is per-X" is not the exemption — only *closed dated record* is. Observed in the field: a pass declined to split a genuinely multi-topic 350-line per-X file by citing the shadow-file rule, which does not apply to a topic-seam split.
 - **`.local/` scoping** — for **every** file in `.local/`, apply the test: would a different owner of this project need it? If yes, it's misplaced and belongs in the shared tree. Apply this to files that have been there a long time, not just recent additions — a `.local/` file that started genuinely owner-specific accretes portable content section by section (a security protocol, a safety rule, a project standard), and nobody re-runs the test on a file that "was already there". Check **section by section**, not file by file: the fix is usually to move three sections out, not the whole file.
@@ -101,10 +101,10 @@ Read every file and check it against each rule, not just the ones that seem obvi
 - **Dated files** — confirm closed audits/incidents haven't been edited in place; corrections to *what happened* should be new dated files. (Corrections to a *still-true fact* are different — those belong in the decision/model file, edited in place. See the decision check above.)
 - **Stale content** — status claims that no longer match reality, dead links, references to removed files or domains.
 - **Resolved open questions.** A model or decision file that poses a choice ("host agent vs container — decide at build time", "TBD", "to be confirmed") when another file already records the answer. Grep the tree for `TBD`, `to be decided`, `at build time`, `vs\.`, `TODO` and check each against the per-X files and `status.md`. This is a knowledge-to-knowledge contradiction — resolvable from existing knowledge, so **fix it**, don't just flag it. It is the most common form of quiet rot: the question was answered and nobody went back.
-- **`status.md` hygiene** — every "recent changes" entry is ≤300 characters and ends with a link (`KNOWLEDGE_ORG.md`'s hard budget — count it, newlines collapsed to spaces; do not eyeball line counts); entries are strictly newest-first; the Open section holds only atomic one-line pointers. Over-long entries: move the narrative to its real home and cut the entry to a line + link.
-- **Open/backlog scope** — does `status.md` (or a domain's own backlog) hold an entry that has an internal order/dependency, spans more than one domain, or has grown past ~5–7 items? Per `KNOWLEDGE_ORG.md`'s "Open entries are pointers, not plans", that belongs in `phases.md`/`<domain>/plan.md`, not inline. Two more checks, from a field study where a fresh pass missed both while touching the exact files:
+- **`status.md` hygiene** — every "recent changes" entry is ≤300 characters and ends with a link (the `knowledge-org` skill's hard budget — count it, newlines collapsed to spaces; do not eyeball line counts); entries are strictly newest-first; the Open section holds only atomic one-line pointers. Over-long entries: move the narrative to its real home and cut the entry to a line + link.
+- **Open/backlog scope** — does `status.md` (or a domain's own backlog) hold an entry that has an internal order/dependency, spans more than one domain, or has grown past ~5–7 items? Per the `knowledge-org` skill's "Open entries are pointers, not plans", that belongs in `phases.md`/`<domain>/plan.md`, not inline. Two more checks, from a field study where a fresh pass missed both while touching the exact files:
   - **A `<domain>/plan.md` whose scope is actually cross-domain** — its phases or driving decisions land in more than one domain → it belongs at top-level `phases.md`. Look at its outbound links: mostly-cross-domain means wrong home. The feature it delivers "belonging" to that domain is not the test.
-  - **A reserved `phases.md`/`<domain>/plan.md` name holding a non-plan** — a completed build record, a closed audit. Convert it per `KNOWLEDGE_ORG.md`'s plan-completion rule (`git mv` to a dated `audit-`/`deploy-` in the owning domain; free the name). A squatting finished plan is precisely what forces the next plan to misfile.
+  - **A reserved `phases.md`/`<domain>/plan.md` name holding a non-plan** — a completed build record, a closed audit. Convert it per the `knowledge-org` skill's plan-completion rule (`git mv` to a dated `audit-`/`deploy-` in the owning domain; free the name). A squatting finished plan is precisely what forces the next plan to misfile.
 - **Inconsistencies and contradictions** — facts that conflict across files (two files claiming different values/states for the same thing, rationale that contradicts a decision recorded elsewhere). If the existing knowledge resolves it, fix the stale side. A factcheck against the actual code/config/resource is capped at a couple of quick, targeted reads (a file or two, a command or two) per finding — not a live-system audit: no SSH sessions, no querying running services, no sweeping multiple compose files or scripts to build a picture. If confirming a suspected mismatch would take more than that, skip the check and go straight to marking it for review instead — knowledge review is the main focus, not a codebase investigation. Curate never edits code or anything outside the knowledge tree, and never silently rewrites knowledge to match what it finds in code — any mismatch a factcheck turns up between knowledge and the code gets marked in the findings list for review in step 8, never resolved in place. If a knowledge-to-knowledge contradiction can't be resolved from existing knowledge, that's a business-level fact question — add it to the findings list as a question for the user in step 8.
 
   **Never resolve a contradiction by writing a third fact that reconciles the two.** This is the failure mode this bullet exists to prevent, and it is not covered by "do not fabricate content to fill gaps" in step 5 — that reads as being about *empty* gaps, and it does not fire here. A contradiction has exactly two honest exits: **one side is supported by a source you have read** (fix the other side), or **neither is** (leave both, flag it in step 8). Inventing a bridge that makes both sides true is a third exit, and it is closed.
@@ -122,7 +122,7 @@ Keep a running list of findings: file, rule violated, proposed fix. This list is
 
 ### 4. Decide: patch vs. restructure
 
-Per `KNOWLEDGE_ORG.md`'s "Restructuring" section — if the findings are a handful of local fixes (rename a file, split one mega-file, delete a duplicate), just do them. If the findings show the domain taxonomy itself no longer fits (multiple junk-drawer domains, systemic misplacement, kinds mixed everywhere), plan a restructuring.
+Per the `knowledge-org` skill's "Restructuring" section — if the findings are a handful of local fixes (rename a file, split one mega-file, delete a duplicate), just do them. If the findings show the domain taxonomy itself no longer fits (multiple junk-drawer domains, systemic misplacement, kinds mixed everywhere), plan a restructuring.
 
 Deciding *what* to restructure — which files move, merge, split, or get deleted — is an organization-of-knowledge call, and that decision is curate's to make on its own judgment; don't ask the user how to organize it.
 
@@ -130,11 +130,11 @@ Deciding *what* to restructure — which files move, merge, split, or get delete
 
 ### 5. Execute
 
-- Use `git mv` for renames/moves so history is preserved, per `KNOWLEDGE_ORG.md`.
+- Use `git mv` for renames/moves so history is preserved, per the `knowledge-org` skill.
 - Split mega-files along the seams identified in step 3; update the domain's `_basic.md` to list the new files.
 - Merge/deduplicate: keep the fact in its canonical file, replace the others with a link.
 - Create any missing `_basic.md` files.
-- Do not fabricate content to fill gaps. Classification is an organization-of-knowledge call — decide it directly from `KNOWLEDGE_ORG.md` and best judgment rather than asking the user; note genuinely borderline calls in the final report (step 8) instead of stopping to ask.
+- Do not fabricate content to fill gaps. Classification is an organization-of-knowledge call — decide it directly from the `knowledge-org` skill and best judgment rather than asking the user; note genuinely borderline calls in the final report (step 8) instead of stopping to ask.
 - Leave closed dated audits untouched; if one contains a fact that needs correcting, open a new dated file per the append-only rule instead of editing the original.
 
 ### 6. Commit and Push the Audit (if applicable)
@@ -143,7 +143,7 @@ Same as reflect: if the knowledge directory is a separate repo, ask the user whe
 
 ### 7. Stamp the Curate Marker
 
-Run `date -u +%Y-%m-%dT%H:%M:%SZ` and write its output, and nothing else, to `knowledge/_curated.md` (create it if missing). Use the actual command output, not a remembered or guessed timestamp. This is a reserved marker file per `KNOWLEDGE_ORG.md` — tooling (e.g. the status line) reads it to gauge drift since the last curate pass. Do this even on a run that found nothing to fix; a clean audit still resets the drift clock.
+Run `date -u +%Y-%m-%dT%H:%M:%SZ` and write its output, and nothing else, to `knowledge/_curated.md` (create it if missing). Use the actual command output, not a remembered or guessed timestamp. This is a reserved marker file per the `knowledge-org` skill — tooling (e.g. the status line) reads it to gauge drift since the last curate pass. Do this even on a run that found nothing to fix; a clean audit still resets the drift clock.
 
 Stamp and commit this **after** step 6's commit lands, as its own small trailing commit (same repo/push decision as step 6) — never bundled with the audit commit. The marker's timestamp has to sit strictly after everything this pass touched; if it shared a commit with the audit, or landed before it, the next drift check would immediately recount this session's own work as post-curate drift (`git log --since=<marker>` includes anything at or after that instant). A bare date had this same problem at whole-day granularity — see `status.md`; this ordering closes the narrower same-commit version of it.
 
@@ -160,6 +160,6 @@ Report:
 ## Important Notes
 
 - Curate operates on the whole tree; reflect operates on the current session. Don't use curate to do reflect's job (appending new session learnings) — run reflect first if there's fresh material, then curate to clean up.
-- Curate can restructure fully, but "restructure, do not patch" is not a license to reorganize a domain that's already clean — see `KNOWLEDGE_ORG.md`'s "wrong time to restructure" list.
+- Curate can restructure fully, but "restructure, do not patch" is not a license to reorganize a domain that's already clean — see the `knowledge-org` skill's "wrong time to restructure" list.
 - Curate only ever edits files under `knowledge/` (including `.local/`). It never edits code, config, or any file outside the knowledge tree — a knowledge/code mismatch gets flagged for review, not fixed on either side.
-- Curate asks the user only about business-level fact questions (e.g. which of two conflicting facts is true). Organization, classification, and restructuring calls are curate's own to make from `KNOWLEDGE_ORG.md` — never ask the user how to organize. The one exception: pause for a go-ahead before executing a large-blast-radius restructuring (many files moved/merged/deleted) — that's a safety checkpoint on the action, not a question about organization.
+- Curate asks the user only about business-level fact questions (e.g. which of two conflicting facts is true). Organization, classification, and restructuring calls are curate's own to make from the `knowledge-org` skill — never ask the user how to organize. The one exception: pause for a go-ahead before executing a large-blast-radius restructuring (many files moved/merged/deleted) — that's a safety checkpoint on the action, not a question about organization.
