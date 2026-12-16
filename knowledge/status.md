@@ -23,7 +23,7 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Recent changes
 
-- **2026-12-16** — OpenCode `secret-capture` dialogs say "the agent" instead of naming Claude, since opencode can run any model; the Claude Code plugin's script is unchanged. `0.1.1`. `decision-secret-capture-scope.md`.
+- **2026-12-16** — OpenCode `secret-capture` dialogs say "the agent" instead of naming Claude, since opencode can run any model; the Claude Code script is unchanged. `0.1.1`, landed on `main`, not pushed. `decision-secret-capture-scope.md`.
 - **2026-12-16** — OpenCode 2.x work landed on `main` from `opencode-2x` (owner's approval; three commits, not pushed). The 1.x-format status bar is seen in the real 2.5 TUI; the session total keeps its ` ~` (owner's call). `decision-opencode-statusline-design.md`.
 - **2026-12-16** — Status bar put back to the 1.x rows after the owner's setup run: `session +A-D`, repos, then (with `knowledge/`) blank row, knowledge repo, `4 (100%) · 3 (75%)`, nudges; no model, context or file list. Bottom of the panel. `decision-opencode-statusline-design.md`.
 - **2026-12-16** — Status bar moved to the bottom of the right panel (`sidebar.footer`) and a model row added (display name, never the raw id), after the owner's setup run. Tests, tsc, headless render pass; real-TUI re-capture pending. `decision-opencode-statusline-design.md`.
