@@ -7,7 +7,7 @@ description: Capture a brand-new secret (a freshly rotated or generated credenti
 
 ## The problem this solves
 
-Every tool call you make — a bash command string, a file-write's content, even an answer you type into
+Every tool call you make — a shell command string, a file-write's content, even an answer you type into
 an ask-the-user tool — is transcript. There is no tool-call-safe way for a brand-new secret (one that
 doesn't already exist in a file you can decrypt or reference) to reach you directly. This skill launches a
 native OS dialog that the user types into; the value is written straight to a scratch file and you only
@@ -29,7 +29,7 @@ and say "done" when finished. Never offer to accept the value pasted into chat a
 
 OpenCode has its own permission system (`ask`/`allow`/`deny`, per tool and pattern) rather than Claude
 Code's auto-mode classifier. Whether a particular OpenCode permission configuration could deny this
-skill's bash call the way Claude Code's classifier was once observed to categorically block it is not
+skill's `shell` call the way Claude Code's classifier was once observed to categorically block it is not
 confirmed either way — if a run is denied, treat it as a configuration question to raise with the user,
 not something to route around.
 
@@ -37,16 +37,20 @@ not something to route around.
 
 ### 1. Invoke the capture script
 
-This skill's own directory is shown above as "Base directory for this skill" — the script lives two
-levels up from there, under `scripts/`. If the skill directory is
-`.../opencode/skills/secret-capture`, the script is at `.../opencode/scripts/capture-secret.sh`.
+This skill's own directory is shown above as "Base directory for this skill" — the scripts live two
+levels up from there, under `scripts/`. If the base directory is `<pkg>/skills/secret-capture`, the script
+is at `<pkg>/scripts/capture-secret.sh`. `<skill-root>` below means that `<pkg>` directory.
 
-Run it as an ordinary, synchronous bash call — **do not background it and do not poll for a result file.**
-Confirmed live: OpenCode's bash tool tolerates at least ~90 seconds of foreground execution with no
-timeout, truncation, or forced backgrounding
-(`knowledge/audit-2026-09-11-opencode-bash-async-and-atref-test.md`), and the script's own internal
-timeout (`ARWYL_SECRET_CAPTURE_TIMEOUT`, default 180s) already bounds how long the call can take — there
-is nothing for a background-and-wait pattern to buy you here that the plain call doesn't already give you.
+Run it as an ordinary, synchronous `shell` call — **do not background it and do not poll for a result
+file.** The script's own internal timeout (`ARWYL_SECRET_CAPTURE_TIMEOUT`, default 180s) already bounds how
+long the call can take, so a background-and-wait pattern buys nothing the plain call doesn't give you.
+
+**Pass `timeout: 200000` (milliseconds) on that `shell` call.** The `shell` tool waits 120 seconds by default
+and moves a longer command to the background instead of killing it — you would get no result line while the
+dialog is still open. 200000 is above the script's own 180s bound, so the script's `TIMEOUT` line always
+arrives first. (If `ARWYL_SECRET_CAPTURE_TIMEOUT` is ever raised past 180, raise this above it.) If the call
+still comes back moved to the background or timed out before the user answered, treat it like `TIMEOUT`
+below — ask the user, and do not retry in a loop.
 
 ```
 sh <skill-root>/scripts/capture-secret.sh "<what to paste, e.g. 'JuiceFS object storage key'>" "<why it's needed, e.g. 'rotating the compromised key after the 07-31 incident'>"
@@ -61,14 +65,14 @@ they don't notice one immediately (it can land on an inactive workspace or fail 
 
 ### 2. Read the result — one line, never the file
 
-The bash call's own output is always exactly one line, and it never contains the secret itself:
+The `shell` call's own output is always exactly one line, and it never contains the secret itself:
 
 - `CAPTURED path=<path> bytes=<N>` — success. Extract `<path>`.
 - `CANCELLED: ...` — the user closed or cancelled the dialog. Ask what they'd like to do instead; don't retry silently in a loop.
 - `TIMEOUT after <N>s, ...` — nobody answered in time. Same as cancelled: check in with the user.
 - `NO_DISPLAY: ...` or `UNSUPPORTED: ...` — the mechanism isn't available here. Fall back to the manual protocol (above) — don't retry, don't offer chat-paste.
 - **A tool-call denial from OpenCode's own permission system** — you won't get one of the lines above at
-  all; the bash call itself comes back denied. Don't retry the same or a differently-shaped invocation —
+  all; the `shell` call itself comes back denied. Don't retry the same or a differently-shaped invocation —
   stop and tell the user plainly that this needs a permission-configuration change, or fall back to the
   manual protocol (above) if they'd rather not change it.
 
@@ -94,9 +98,8 @@ sh <skill-root>/scripts/cleanup-secret.sh <path>
 ```
 
 This is a mandatory last step, not an optional tidy-up — do it even if the task using the secret failed.
-**Unlike the Claude Code version of this skill, there is no background sweep hook on OpenCode yet** (see
-`knowledge/phases.md`'s Phase 3 — deferred, not confirmed buildable) — this explicit step is the *only*
-cleanup that happens. Treat it as more load-bearing here, not less.
+**Unlike the Claude Code version of this skill, there is no background sweep on OpenCode yet** — this
+explicit step is the *only* cleanup that happens. Treat it as more load-bearing here, not less.
 
 ## Important notes
 

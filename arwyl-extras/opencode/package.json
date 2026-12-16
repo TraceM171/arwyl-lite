@@ -1,0 +1,15 @@
+{
+  "name": "arwyl-extras-opencode",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Arwyl Extras for opencode 2.x: the secret-capture skill (with its scripts), registered by the plugin. Nothing written into the project. See knowledge/decision-package-install.md.",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "files": ["src", "skills", "scripts"]
+}
