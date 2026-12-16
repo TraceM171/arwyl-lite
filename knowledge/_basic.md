@@ -1,6 +1,6 @@
 # Arwyl Lite — Knowledge Base Index
 
-Arwyl Lite is structured knowledge-tree conventions and agent tooling for agent-assisted development: a six-kinds taxonomy (index / status / model / decision / audit / pattern) plus a per-X convention for organizing a project's `knowledge/` tree, packaged as a Claude Code plugin — skills `reflect`, `curate`, `knowledge-org`; a `SessionStart` hook; a status line script — and, for OpenCode, real adapted copies of the same `reflect`/`curate`/`knowledge-org` skills plus a `sidebar_footer` TUI status plugin and a character-budget server hook, shipped as a real installable package (`decision-multi-tool-integration.md`, `decision-package-install.md`). A sibling plugin, `arwyl-extras` (`arwyl-extras/`), ships capabilities with no knowledge-tree dependency: `handoff` and `secret-capture` — see `decision-plugin-split.md`.
+Arwyl Lite is structured knowledge-tree conventions and agent tooling for agent-assisted development: a six-kinds taxonomy (index / status / model / decision / audit / pattern) plus a per-X convention for organizing a project's `knowledge/` tree, packaged as a Claude Code plugin — skills `reflect`, `curate`, `knowledge-org`; a `SessionStart` hook; a status line script — and, for OpenCode 2.x, a plugin package that adds the knowledge-tree contract to every request, registers adapted copies of the same `reflect`/`curate`/`knowledge-org` skills, appends a status-budget note, and (as a TUI half, in every folder) draws a status bar — all from the plugin, nothing written into the project (`decision-multi-tool-integration.md`, `decision-package-install.md`). A sibling plugin, `arwyl-extras` (`arwyl-extras/`), ships capabilities with no knowledge-tree dependency: `handoff` and `secret-capture` on Claude Code, `secret-capture` alone on OpenCode — see `decision-plugin-split.md`.
 
 For current state, see `status.md`. For distribution and design mechanics, see `stack.md`; for a choice still in force and why, see the `decision-*.md` files. No domain subdirectories yet — flat structure, by design, until enough content accumulates to justify one (per `KNOWLEDGE_ORG.md`'s "choosing domains") — the first candidate is a `consumers/` per-X domain, once there's a second consumer (a project consuming arwyl-lite). A second *tool* integration (e.g. `opencode/`, see `decision-multi-tool-integration.md`) does not trigger this — it is a product payload, not a knowledge domain.
 
@@ -11,7 +11,7 @@ For current state, see `status.md`. For distribution and design mechanics, see `
 | `_basic.md` | this file — project index |
 | `stack.md` | distribution and design mechanics — what we use and how it works |
 | `decision-taxonomy-kinds.md` | the six kinds — why, and the alternatives rejected |
-| `decision-versioning.md` | explicit semver, bumped on every ship (both `plugin.json`s and `opencode/package.json`) — why, and the SHA-versioning alternative rejected |
+| `decision-versioning.md` | explicit semver, bumped on every ship (both `plugin.json`s and both OpenCode `package.json`s) — why, and the SHA-versioning alternative rejected |
 | `decision-agents-md-budget.md` | `AGENTS.md`'s 9,000-character budget is fixed — why it no longer gets raised |
 | `decision-retrievability.md` | retrievability as a second placement axis — why (preventive) |
 | `decision-mechanism-over-prose.md` | when a rule gets a mechanism instead of more wording — why, and the bar |
@@ -19,8 +19,8 @@ For current state, see `status.md`. For distribution and design mechanics, see `
 | `decision-secret-capture-scope.md` | why `secret-capture` has no guard hook, no MCP-tool interface, and (on OpenCode) no sweep backstop — yet |
 | `decision-thorough-skill.md` | leveled `thorough` skill in `arwyl-extras` (any domain, not investigation-only) — why leveled/opt-in, not a blanket mechanism |
 | `decision-multi-tool-integration.md` | why each tool gets real adapted copies, not a shared abstraction — and what stays out of the OpenCode port |
-| `decision-package-install.md` | `opencode/` as a real installable package (bootstrap-on-load), alongside manual symlink install |
-| `decision-opencode-statusline-design.md` | why `sidebar_footer` over `app_bottom`/`session_prompt_right`, git+knowledge+nudges-only scope, dialogs not OSC8 |
+| `decision-package-install.md` | the two OpenCode 2.x packages (`opencode/`, `arwyl-extras/opencode/`) that register everything from the plugin and write nothing into a project — why, what was retired, and the extras exception |
+| `decision-opencode-statusline-design.md` | the OpenCode 2.x status bar: the 1.x bar's rows at the bottom of the right panel in every folder (session +A-D, git repos), knowledge rows only with `knowledge/`; why, and what stays out |
 | `audit-2026-07-17-retrievability-burial-test.md` | the burial test: design, results, why it didn't reproduce |
 | `audit-2026-07-29-field-study-curate.md` | field study of a consumer's first curate pass: 6 findings, what worked |
 | `audit-2026-08-29-field-study-thescriv.md` | field study of a second consumer (mobile app): 1 confirmed gap (plan-slot / plan-completion), rule fixes in `0.1.25`, and what's working confirmed at N=2 |
@@ -40,7 +40,10 @@ For current state, see `status.md`. For distribution and design mechanics, see `
 | `audit-2026-09-11-opencode-bash-async-and-atref-test.md` | live tests: bash-tool detachment mechanics, a 90s+ synchronous call survives with no cap, `@file` pointers don't auto-expand in skill content — shaped OpenCode Phase 3 |
 | `audit-2026-09-12-opencode-statusline-feasibility.md` | feature-by-feature statusline port study — narrowed the OpenCode plan's blanket "Not planned" |
 | `audit-2026-09-12-opencode-package-install-verification.md` | live verification of the OpenCode package, both halves, and the two loader bugs it caught (`main` field, missing `knowledge/` gate) |
-| `deploy-2026-09-12-opencode-support.md` | closed build record of OpenCode support Phases 1–4 — formerly `phases.md`; frozen files citing `phases.md` mean this file |
+| `deploy-2026-09-12-opencode-support.md` | closed build record of OpenCode support Phases 1–4 (the 1.x port) — formerly `phases.md`; frozen files citing `phases.md` mean this file |
+| `audit-2026-12-15-opencode-2x-port-review.md` | the opencode 2.x port: prototype review, what changed from it, tests run, what is left for the owner's opencode-level check |
+| `audit-2026-12-16-opencode-2x-statusbar-port.md` | the 2.x status bar port: sources, what changed from 1.x, typecheck/test/headless-render results, what is left for the owner's TUI capture |
+| `audit-2026-12-16-opencode-2x-statusbar-real-tui-check.md` | the bar in the real opencode 2.5 TUI: what held, the too-wide knowledge row, the hidden nested knowledge repo, the `secret-capture` timeout |
 | `status.md` | current version, recent changes, open items |
 | `_curated.md` | reserved marker — UTC timestamp of the last `curate` pass, read by the status line |
 | `.local/_basic.md` | owner-specific context |
@@ -54,7 +57,7 @@ For current state, see `status.md`. For distribution and design mechanics, see `
 
 ## What this project is
 
-The product is `claude_code/` (plugin `arwyl-lite`) and `arwyl-extras/` (plugin `arwyl-extras`) — two independently installable Claude Code payloads, both from the same `arwyl-lite-marketplace` (see root `README.md`; why two, `decision-plugin-split.md`) — plus `opencode/`, a real installable OpenCode package (server + TUI plugin exports) with real adapted copies rather than a shared abstraction (`decision-multi-tool-integration.md`, `decision-package-install.md`, `deploy-2026-09-12-opencode-support.md`). This `knowledge/` tree is Arwyl Lite dogfooding its own conventions on itself — it is not the product.
+The product is `claude_code/` (plugin `arwyl-lite`) and `arwyl-extras/` (plugin `arwyl-extras`) — two independently installable Claude Code payloads, both from the same `arwyl-lite-marketplace` (see root `README.md`; why two, `decision-plugin-split.md`) — plus `opencode/` and `arwyl-extras/opencode/`, two installable opencode 2.x plugin packages with real adapted copies rather than a shared abstraction (`decision-multi-tool-integration.md`, `decision-package-install.md`; the 1.x port is the closed `deploy-2026-09-12-opencode-support.md`). This `knowledge/` tree is Arwyl Lite dogfooding its own conventions on itself — it is not the product.
 
 ## Philosophy
 

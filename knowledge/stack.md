@@ -12,7 +12,7 @@ Chosen approach for distributing and versioning Arwyl Lite, and how the moving p
 
 - **Channel**: GitHub marketplace `TraceM171/arwyl-lite`, plugin name `arwyl-lite`, marketplace name `arwyl-lite-marketplace`. Previously named `agents-knowledge` (renamed `cda2226`).
 - **Multi-tool intent, not multi-tool sharing**: `claude_code/` and `opencode/` — why real per-tool copies rather than one shared abstraction: `decision-multi-tool-integration.md`.
-- **OpenCode**: `opencode/` is an installable package (`opencode/package.json` — local path today; the server export installs `AGENTS.md`/skills/scripts into a project that already has `knowledge/` and replaces them when the package updates, the `./tui` export is the statusline), or symlinked in manually — `decision-package-install.md`. Its `version` is bumped per ship like `plugin.json`'s (`decision-versioning.md`). It is not a Claude Code plugin and has no `marketplace.json` entry.
+- **OpenCode (2.x)**: two independent plugin packages, each loaded by path from an opencode `plugins` entry — `opencode/` (`arwyl-lite`: the contract as a system part, the `reflect`/`curate`/`knowledge-org` skills, the status-budget note — acting only where `knowledge/` exists — plus the TUI status bar, `./tui`, shown in every folder, `decision-opencode-statusline-design.md`) and `arwyl-extras/opencode/` (`arwyl-extras`: `secret-capture`). Everything is registered by the plugin; nothing is copied or written into a project — `decision-package-install.md`. Each `package.json` `version` is bumped per ship like `plugin.json`'s (`decision-versioning.md`). Neither is a Claude Code plugin; no `marketplace.json` entry.
 
 ## This repo runs its own plugin
 
@@ -20,7 +20,7 @@ Arwyl Lite is installed in its own repo at project scope (`.claude/settings.json
 
 The parts that can be wired to the **working copy** rather than the plugin cache are: the status line points at this checkout's `claude_code/statusline.py`, and `.claude/settings.json` points the status-budget hook at `claude_code/hooks/status-budget.sh` (see "Enforcement mechanisms"). Both exist so edits are visible immediately, without a version bump or reinstall cycle, while actively developing. Everything loaded *as a plugin* — the skills, the `SessionStart` hook — still comes from the version-pinned cache, so skill-text changes need the normal bump-and-reinstall round trip to be exercised here (`decision-versioning.md`).
 
-**OpenCode, same repo.** This repo has a `knowledge/` directory but no root `AGENTS.md`/`.opencode/` — it was never set up as a *consumer* of its own plugin. With the OpenCode package installed globally, any `opencode` run here passes the bootstrap gate (`decision-package-install.md`) and writes `AGENTS.md` + `.opencode/skills` + `.opencode/scripts` + `.opencode/.arwyl-lite-manifest.json` into the repo root — byte-identical to `opencode/AGENTS.md` / `opencode/skills/*`, not divergent content. Untracked and harmless, but it reappears every time `opencode` touches this repo while a global install is active; `rm -rf .opencode AGENTS.md` at the repo root clears it.
+**OpenCode, same repo.** This repo has a `knowledge/` directory, so with the `arwyl-lite` OpenCode package installed globally any `opencode` run here gets the contract and the three skills from the plugin. Nothing is written into the repo; leftovers from the retired 1.x package are covered in `decision-package-install.md`.
 
 ## Version-bump-for-cache
 
@@ -73,8 +73,8 @@ Some rules are enforced by machinery rather than prose — the choice, and when 
   reason as the status line, so edits are testable without a version bump. `status-budget.sh` resolves
   its python script relative to `$0` rather than `$CLAUDE_PLUGIN_ROOT` precisely so both invocation
   paths work; consumers get it via the plugin with no settings change.
-- **`opencode/plugins/status-budget.js`** — the OpenCode port of the same check: `tool.execute.after` on
-  `write`/`edit`, the same algorithm and `ARWYL_STATUS_ENTRY_BUDGET` override, reimplemented in JS rather
+- **`opencode/src/status-budget.js`** — the OpenCode port of the same check, a pure function the plugin calls from `tool.execute.after` on
+  `write`/`edit` of `knowledge/status.md`: the same algorithm and `ARWYL_STATUS_ENTRY_BUDGET` override, reimplemented in JS rather
   than shelling out to the Python script (`decision-multi-tool-integration.md`).
 - **`.githooks/pre-commit`** — the `AGENTS.md` character budget (dev-side, this repo only; not
   shipped payload — a plugin cannot install a git hook).
@@ -93,4 +93,4 @@ Never use Claude Code's own memory tool for project knowledge — the `knowledge
 
 ## Commit style
 
-Conventional Commits prefix (`feat` / `fix` / `docs` / `chore` / `refine` / `rename`), short subject, body explaining why when it's non-obvious. No feature branches so far — history is linear on `main`.
+Conventional Commits prefix (`feat` / `fix` / `docs` / `chore` / `refine` / `rename`), short subject, body explaining why when it's non-obvious. History is linear on `main`; the one feature branch so far was `opencode-2x` (2026-12-15, owner's request; landed on `main` 2026-12-16 and removed — `status.md`).

@@ -54,9 +54,11 @@ organized.
 - **Nest `arwyl-extras` under a `claude_code/` subfolder to mirror `arwyl-lite`'s multi-tool layout** —
   not done. That nesting exists in `arwyl-lite` for non-Claude-Code tool copies (`stack.md`'s "Multi-tool
   intent"), and the stated revisit trigger — a second tool integration actually built — fired 2026-09-11.
-  `arwyl-extras`' OpenCode variants (`handoff`, `secret-capture`) shipped inside the single `opencode/`
-  folder alongside `arwyl-lite`'s (`deploy-2026-09-12-opencode-support.md`, Phase 3); `arwyl-extras/`
-  itself was not restructured.
+  `arwyl-extras`' OpenCode variants first shipped inside the single `opencode/` folder alongside
+  `arwyl-lite`'s (`deploy-2026-09-12-opencode-support.md`, Phase 3). Since 2026-12-15 they are separate: the
+  OpenCode 2.x package for extras is `arwyl-extras/opencode/` (`secret-capture` only; its `handoff` copy was
+  retired), independent of `arwyl-lite`'s `opencode/` (`decision-package-install.md`). `arwyl-extras/` itself
+  was not restructured.
 
 ## Consequences accepted
 
@@ -66,6 +68,13 @@ organized.
 - `arwyl-lite`'s own version bumped to `0.1.17` for the removal alone, even though nothing about
   knowledge-tree conventions changed — a plugin's shipped skill set changed, which is a version-bump
   event per `stack.md` regardless of cause.
+- On OpenCode 2.x `arwyl-extras` keeps this independence at a cost: it registers `secret-capture` in every
+  project, with no `knowledge/` gate (owner call, 2026-12-15, asked directly), so the "no `knowledge/` →
+  the request is the one with no plugin" guarantee holds for `arwyl-lite`'s package only
+  (`decision-package-install.md`).
+- The Claude Code marketplace source for `arwyl-extras` is `./arwyl-extras`, so every Claude Code install
+  cache now also carries `arwyl-extras/opencode/`. Harmless as far as is known: `plugin.json` points `skills`
+  at `./skills/`, so the nested OpenCode skill is not picked up — not yet confirmed on an install.
 - Verified end-to-end 2026-07-31, twice (once per skill shipped) — current state in `status.md`, the one
   real bug hit along the way in `incident-2026-07-31-arwyl-extras-symlink.md`.
 

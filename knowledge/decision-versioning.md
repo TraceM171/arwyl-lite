@@ -5,8 +5,8 @@
 bumped for **any** change that should reach an install — including changes that alter nothing about
 the knowledge-tree conventions themselves. The per-marketplace auto-update toggle stays on alongside
 it. The caching mechanism this exists to work with is in `stack.md`'s "Version-bump-for-cache".
-The OpenCode package's `version` (`opencode/package.json`) follows the same bump-per-ship discipline
-(owner call, 2026-09-12).
+The OpenCode packages' `version`s (`opencode/package.json`, `arwyl-extras/opencode/package.json`) follow the
+same bump-per-ship discipline (owner call, 2026-09-12; the second package since 2026-12-15).
 
 ## Why (current reasoning)
 
@@ -35,8 +35,8 @@ answering the question `decision-multi-tool-integration.md` had left open; that 
 - A version bump is required even when the payload change is unrelated to a plugin's stated purpose —
   `arwyl-lite` went to `0.1.17` for a skill *removal* alone. A plugin's shipped skill set changing is
   a version-bump event regardless of cause (`decision-plugin-split.md`).
-- Three independently-bumped versions to track: two `plugin.json` (`decision-plugin-split.md`) and
-  `opencode/package.json`.
+- Four independently-bumped versions to track: two `plugin.json` (`decision-plugin-split.md`) and the two
+  OpenCode `package.json`s.
 
 ## Deliberation
 

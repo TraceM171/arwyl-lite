@@ -1,99 +1,99 @@
-# OpenCode package install: `opencode/` is a real installable package
+# OpenCode install: two real packages that register everything from the plugin
 
-**Status:** ACTIVE since 2026-09-12
-**Decision:** `opencode/` ships as a real package (`opencode/package.json`, local-path installable today,
-npm-publishable later with no structural change) alongside the existing manual-symlink path — Option A and
-Option B, the same split Claude Code already has. `opencode/plugins/server.js` is the package's server
-export: on every load in a project **that already has a `knowledge/` directory**, it syncs `AGENTS.md`, the
-five skills, and the two secret-capture scripts to the package's current content and fills in the
-`knowledge/.local` scaffold, then delegates to `status-budget.js`'s existing hook, imported not duplicated.
-Without an existing `knowledge/` directory the plugin is completely inert — it touches nothing.
-`opencode/plugins/statusline.tui.tsx` is the package's `./tui` export, reused as-is — no second copy of
-either file exists for the package path.
+**Status:** ACTIVE since 2026-09-12; mechanism replaced 2026-12-15 for opencode 2.x (the 1.x mechanism is retired)
+**Decision:** The OpenCode integration is two independent packages, each loaded by path from an opencode
+`plugins` entry (`package.json` `exports["."]`, plus a plain `main`) and each a 2.x plugin `{id, setup(ctx)}`:
+`opencode/` (`arwyl-lite`) and `arwyl-extras/opencode/` (`arwyl-extras`). **Instructions and skills come from
+the plugin; nothing is copied into a project and nothing is written there** — no `AGENTS.md`, no
+`.opencode/`, no manifest.
 
-**Updating the package replaces what it installed** (owner call, 2026-09-12): changed files are rewritten,
-a skill or script a newer version no longer ships is removed, unchanged files are left untouched. What the
-package installed is recorded in `.opencode/.arwyl-lite-manifest.json`, which is how an update tells its own
-dropped skills apart from the project's own. It never touches a symlink (a manual Option-B install owns
-it) or an `AGENTS.md` the project already had — `AGENTS.md` is replaced only if the package wrote it
-(recorded in the manifest, or still byte-identical to the package's copy).
+- **`arwyl-lite` has two halves with two different gates.** Its server half (`exports["."]`, `src/index.js`) acts
+  only where the folder opencode was opened in has a `knowledge/` directory. Its TUI half (`exports["./tui"]`,
+  `src/tui.tsx`, id `arwyl-lite-tui`) is the status bar and is **not** gated at setup: it shows in every folder,
+  and only its knowledge rows depend on `knowledge/` (`decision-opencode-statusline-design.md`). A package named in
+  `plugins` loads both halves. In a folder with a `knowledge/` directory the server half
+  (a) adds the knowledge-tree contract (`opencode/src/contract.md`) as a system part on every primary request
+  via `ctx.session.hook("context")`, followed by one line naming the mandatory files that exist and are not
+  empty; (b) registers `reflect`, `curate`, `knowledge-org` via `ctx.skill.transform`; (c) appends the
+  status-budget note (300 characters, `ARWYL_STATUS_ENTRY_BUDGET` overrides) to a `write`/`edit` result for
+  `knowledge/status.md` via `ctx.tool.hook("execute.after")`. Elsewhere `setup` registers nothing, so the
+  model gets exactly the request it would get with no plugin — and the TUI half keeps that true, because it only
+  reads and never prompts, posts a synthetic message or calls a model.
+- **`arwyl-extras`** registers `secret-capture` (the skill plus its two scripts) and nothing else — no
+  `handoff`, no `thorough`. It has **no `knowledge/` gate** (owner call, 2026-12-15): it registers in every
+  project, so the "same request as no plugin" guarantee holds for `arwyl-lite` only.
+- `setup` registers only when `ctx.session.hook` exists. 2.x calls `setup` twice, the first time with a
+  reduced context; registering on both would add the skill and the note twice.
+- The contract text is read once at `setup`, so it is byte-stable between requests; only the closing line
+  changes, and only when a mandatory file appears or empties. It is delivered on every request, so it
+  survives a compaction by construction. It is kept within 9,000 characters (a test fails above), the size
+  `AGENTS.md` was held to (`decision-agents-md-budget.md`), because it rides every request.
+- A skill the plugin registers replaces one already registered under the same id, so a stale copy cannot
+  shadow it.
 
 ## Why (current reasoning)
 
-- The technical fact was established before this file existed (the OpenCode support plan's "Not planned"
-  section, now `deploy-2026-09-12-opencode-support.md`): `opencode.json`'s `plugin` field genuinely loads
-  npm or local-path packages, and a plugin's init code runs once per project with full filesystem access —
-  the same access `status-budget.js` already uses via its `tool.execute.after` hook. What changed is the
-  *reason to spend the effort*: at the time of that finding, `opencode/` was a handful of skill files and
-  one hook; after Phase 4, it's also a TUI plugin needing its own `tui.json` wiring merged into whatever a
-  consumer's project already has. Manual install went from "symlink a few files" to "symlink files,
-  hand-edit a second JSON config, know which of two loader conventions applies to which file type" —
-  exactly the kind of growing friction that justifies reopening a deferred call rather than treating the
-  original deferral as permanent.
-- **A real, published precedent exists for exactly this pattern**, found live 2026-09-12:
-  [`opencode-skills-collection`](https://github.com/FrancoStino/opencode-skills-collection) is a shipped
-  community plugin whose init code copies skill files bundled inside its own npm package onto disk when
-  OpenCode starts. This isn't a novel mechanism being invented here — it's a proven approach with a working
-  example, which lowered the bar for "worth building" versus the earlier deferral, when it was still purely
-  theoretical.
-- **One package, two config-file references, no duplication.** `opencode.json`'s `plugin` array resolves
-  the package's default (`.`) export; `tui.json`'s resolves `./tui` via the package's own `oc-plugin`
-  field — a convention read directly from a real working example (`AI-setup/harness`'s own TUI plugin
-  package), not guessed. Both config files point at the *same* package path/name, so a consumer only has
-  one location to reference regardless of which plugin kind is being loaded.
-- **Updates replace, not skip.** The first version copied only what was missing, so a package update never
-  reached a project that had already bootstrapped — its skills stayed on whatever version first installed
-  them. An update is supposed to deliver the new skills, the same way a Claude Code plugin update does.
-- **Verified live through OpenCode's own loader, both halves** — not just in isolation. Resolution goes
-  through `package.json`'s `main` field (the `exports` map alone silently loads nothing for the root entry
-  point), and `main` does not interfere with `tui.json` + `oc-plugin` routing to `./tui`. The sequence, and
-  the two real bugs it caught (the missing `main` field; a bootstrap with no `knowledge/` gate):
-  `audit-2026-09-12-opencode-package-install-verification.md`.
+- The 1.x package copied `AGENTS.md`, skills and scripts into the project on load because 1.x gave a plugin
+  no way to supply instructions or skills. 2.x does (`session.hook("context")`, `skill.transform`), and the
+  owner's one-agent trial needs the plugin active in every project, global, with no per-project files to
+  keep in step. Registering is simpler than copying and has no stale copies, no ownership manifest, no
+  "is this `AGENTS.md` ours" heuristic.
+- `knowledge/` stays the per-project opt-in for everything that touches a request, as with the Claude Code
+  plugin: a global install must not change what the model gets in a project that never adopted this system.
+  Creating the first `knowledge/` is a deliberate `mkdir`. The status bar is a view, not a request, so it is
+  outside that rule (owner, 2026-12-15: the earlier "inert without `knowledge/`" was meant for the contract, the
+  skills and the status note only).
+- Two packages, not one, for the reason `decision-plugin-split.md` gives: each installs alone.
+  `arwyl-extras/opencode/src/index.js` therefore repeats `arwyl-lite`'s small skill-loading code instead of
+  importing it.
+- Each package keeps its skills two directories below its root because `secret-capture` tells the model its
+  scripts are "two levels up" from the skill's base directory, which the host shows the model.
+- The package shape (`exports["."]`) is what 2.x resolves for a `plugins` entry naming a directory. `main` is
+  kept as well: on 1.x `exports` alone silently loaded nothing (`audit-2026-09-12-opencode-package-install-verification.md`).
+- Why this port, and what it measured: `audit-2026-12-15-opencode-2x-port-review.md`.
 
 ## Rejected
 
-- **A third-party meta-tool on top of OpenCode** (the `opencode-workspace` / `ocx` pattern found during
-  the same research pass) — rejected: it requires installing and depending on an entirely separate CLI
-  tool that isn't part of OpenCode itself, trading one dependency (manual symlinks) for a heavier one
-  (a whole competing installer ecosystem) to solve a problem that OpenCode's own plugin-loading + a
-  bootstrap-on-init pattern already solves without it.
-- **Publishing to the real npm registry now** — not rejected outright, just not done yet: there's no
-  npm account/scope set up for this project, and a local-path reference exercises the identical package
-  shape (`exports`, `oc-plugin`, bootstrap-on-load) that an eventual `npm publish` would need anyway. The
-  package is *structured* to be publishable later with no rework.
-- **A single shared `bootstrap.js` imported by both a hypothetical Claude Code equivalent and this OpenCode
-  package** — not considered a live option: `decision-multi-tool-integration.md`'s ground rule (real
-  adapted copies per tool, not shared abstraction) already settled this; Claude Code has no equivalent
-  bootstrap step to share in the first place, since its own `SessionStart` hook plus the plugin marketplace
-  cover the same job differently.
-- **An `opencode` entry in `.claude-plugin/marketplace.json`** — whatever install story `opencode/` uses, it
-  isn't a Claude Code plugin (`incident-2026-08-31-arwyl-extras-invalid-agents-key.md` is what
-  manifest-guessing costs).
-- **Copy only what is missing** (the first shipped version) — updates never landed; see Why.
+- **The 1.x mechanism — copy `AGENTS.md`/skills/scripts into the project, with a manifest** — retired: it
+  existed only to work around 1.x, and it is exactly what the one-agent trial must not do.
+- **Option B, manual symlinks** — retired with it: a plugin that registers its own skills has nothing to link,
+  and the per-project install is one `plugins` entry. (The `./tui` export was retired with the 1.x package and
+  came back on 2.x as the status bar, with new contents.)
+- **A V1-compatible `server(input)` export alongside `setup`** — not built: 2.x rejects a V1 function export
+  and the trial is 2.x only. Revisit only if 1.x use returns.
+- **Gating the server half on `knowledge/` per request, not once at `setup`** — rejected: a skill registered in a
+  folder with no `knowledge/` changes the request, and a skill transform cannot be gated per request, so the gate
+  has to sit at registration. A new `knowledge/` is seen at the next location boot, not mid-session. (The TUI half
+  has no such constraint and re-checks on every refresh.)
+- **Gating the TUI half at setup** — rejected: see the status bar decision.
+- **A `knowledge/` gate on `arwyl-extras`** — asked and declined (owner call), to keep extras independent of
+  the knowledge tree (`decision-plugin-split.md`).
+- **An `opencode` entry in `.claude-plugin/marketplace.json`** — it isn't a Claude Code plugin
+  (`incident-2026-08-31-arwyl-extras-invalid-agents-key.md` is what manifest-guessing costs).
+- **Publishing to the npm registry now** — not done: no account or scope; a path entry exercises the same
+  package shape, and both packages are `private`.
 
 ## Consequences accepted
 
-- Two documented install paths now exist for OpenCode (Option A/B), same maintenance shape Claude Code
-  already carries for its own two paths — a cost this project already pays elsewhere, not a new kind of
-  cost.
-- `opencode/plugins/server.js` is a genuinely new file with no Claude Code counterpart to stay in sync
-  with — it exists purely to bridge OpenCode's package-loading convention to files (`AGENTS.md`, skills,
-  scripts) that already exist for Option B's sake. If Option B is ever dropped, `server.js`'s bootstrap
-  paths still point at the same on-disk files, so nothing about it becomes stale by that change.
-- **The bootstrap only acts where a `knowledge/` directory already exists** — the same user-wide-install,
-  per-project-opt-in behaviour as the Claude Code plugin. Creating the *first* `knowledge/` folder in a
-  brand-new project remains a deliberate manual step (`mkdir knowledge`) under both install options. A side
-  effect in this repo, which has a `knowledge/` tree of its own: `stack.md`'s "This repo runs its own
-  plugin".
-- **A consumer's local edits to a package-installed file are overwritten** on the next load — the installed
-  skills, scripts, and a package-written `AGENTS.md` belong to the package, the same as a Claude Code
-  plugin's cached files do.
+- The contract adds about 2,100 tokens to every primary request, subagent sessions included, as a cached
+  prefix.
+- A project that ran the 1.x package still holds its copies (`AGENTS.md`, `.opencode/skills`,
+  `.opencode/scripts`, `.opencode/.arwyl-lite-manifest.json`). The copied `AGENTS.md` doubles the contract
+  until deleted by hand; the skill copies are shadowed by the registered ones.
+- `arwyl-extras`' skill shows up in every project's skill list.
+- Two more versions to bump per ship, `opencode/package.json` and `arwyl-extras/opencode/package.json`
+  (`decision-versioning.md`).
+- The TUI half is a TSX file the host loads from the package path; it needs no install because the host provides
+  `solid-js`, `@opentui/solid` and `@opencode/plugin`. Its `.js` logic is tested under Node, the component by a
+  headless render (`npm run test:tui`) outside `npm test`.
+- Nothing here has run on a real opencode host yet — the audits' "Not tested" sections list what the owner's
+  opencode-level check and TUI capture must confirm; `status.md` Open points at them.
 
 ## Deliberation
 
-- Session 2026-09-12 (this repo) — same session that shipped Phase 4's `sidebar_footer` statusline and its
-  drill-down dialogs; the publishing-method question was raised by the owner once the TUI plugin's install
-  surface grew, researched against OpenCode's official docs plus real published community plugins, and
-  decided the same session. `deploy-2026-09-12-opencode-support.md`'s Phase 4 closing notes link back here.
-- `audit-2026-09-12-opencode-package-install-verification.md` — the live verification and both loader fixes.
-- Curate pass, 2026-09-12 — the owner's call that updates replace installed files rather than skip them.
+- `audit-2026-12-15-opencode-2x-port-review.md` — the prototype review, what changed from it, and the tests.
+- `audit-2026-12-16-opencode-2x-statusbar-port.md` — the TUI half: sources, what changed from 1.x, what ran.
+- `audit-2026-09-12-opencode-package-install-verification.md` — the 1.x package's live verification, and the
+  two loader bugs it caught (kept as history; the mechanism it verified is retired).
+- Session 2026-12-15 (this repo) — the owner's call to retire the 1.x pieces and to leave `arwyl-extras`
+  ungated.

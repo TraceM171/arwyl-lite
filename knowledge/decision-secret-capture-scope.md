@@ -42,8 +42,8 @@ risks above, not as a default follow-up.
 
 ## OpenCode port: no `sweep-secrets` backstop (yet)
 
-The OpenCode copy (`opencode/skills/secret-capture/`, with byte-identical `capture-secret.sh` /
-`cleanup-secret.sh` in `opencode/scripts/`) ships without the `Stop`-hook `sweep-secrets.sh` backstop the
+The OpenCode copy (`arwyl-extras/opencode/skills/secret-capture/`, with byte-identical `capture-secret.sh` /
+`cleanup-secret.sh` in `arwyl-extras/opencode/scripts/`) ships without the `Stop`-hook `sweep-secrets.sh` backstop the
 Claude Code plugin has (`stack.md`'s "Enforcement mechanisms"). `session.idle` exists in OpenCode's `Event`
 union and a generic `event` hook exists to observe it, but whether a server plugin's `event` hook reliably
 fires on `session.idle` in practice is unconfirmed — and project-local plugins load lazily (only after the
@@ -51,6 +51,13 @@ first directory-scoped request), an added wrinkle for a backstop meant to catch 
 it's needed. The skill's explicit `cleanup-secret.sh` step is unchanged and already required, not weakened
 by this — the OpenCode `SKILL.md` notes that cleanup is *more* load-bearing there for exactly this reason.
 **Revisit** if `session.idle`'s firing behaviour gets confirmed for another reason.
+
+**The foreground call carries `timeout: 200000`.** The script bounds itself at 180s, but 2.x's `shell` tool waits
+120s by default and moves a longer command to the background instead of killing it, so the skill tells the agent to
+pass 200000 ms: above the script's bound, so its own `TIMEOUT` line always arrives first. The shell timeout's
+behaviour is the AI-setup session's finding from the real 2.5 TUI (`audit-2026-12-16-opencode-2x-statusbar-real-tui-check.md`),
+and it confirmed the argument against the real 2.x `shell` schema: `timeout`, an integer in milliseconds (0 disables
+it, default 120000 for foreground commands), next to `background` and `workdir`.
 
 ## Consequences accepted
 

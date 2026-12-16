@@ -1,12 +1,14 @@
 # Status — Current State
 
-**As of 2026-09-12.**
+**As of 2026-12-16.**
 
 ## Current version
 
 `arwyl-lite` `0.1.27` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.5`
 (`arwyl-extras/.claude-plugin/plugin.json`). Both from marketplace `arwyl-lite-marketplace` → GitHub
-`TraceM171/arwyl-lite`, two `source` entries in one `.claude-plugin/marketplace.json`.
+`TraceM171/arwyl-lite`, two `source` entries in one `.claude-plugin/marketplace.json`. The OpenCode 2.x packages (landed
+on `main` from branch `opencode-2x`, 2026-12-16, three commits; not pushed): `opencode/package.json` `0.2.0`,
+`arwyl-extras/opencode/package.json` `0.1.0`.
 
 This machine's plugin cache holds `arwyl-lite` `0.1.27` and `arwyl-extras` `0.3.5` (cache directories
 dated 2026-09-09). A cached directory proves a fetch, not exercised behaviour: `arwyl-lite` `0.1.18`–`0.1.27`
@@ -21,6 +23,12 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Recent changes
 
+- **2026-12-16** — OpenCode 2.x work landed on `main` from `opencode-2x` (owner's approval; three commits, not pushed). The 1.x-format status bar is seen in the real 2.5 TUI; the session total keeps its ` ~` (owner's call). `decision-opencode-statusline-design.md`.
+- **2026-12-16** — Status bar put back to the 1.x rows after the owner's setup run: `session +A-D`, repos, then (with `knowledge/`) blank row, knowledge repo, `4 (100%) · 3 (75%)`, nudges; no model, context or file list. Bottom of the panel. `decision-opencode-statusline-design.md`.
+- **2026-12-16** — Status bar moved to the bottom of the right panel (`sidebar.footer`) and a model row added (display name, never the raw id), after the owner's setup run. Tests, tsc, headless render pass; real-TUI re-capture pending. `decision-opencode-statusline-design.md`.
+- **2026-12-16** — Real 2.5 TUI check of the status bar: context matches the footer, dialogs and `reflect?` clearing work. Fixed the over-wide knowledge row and the hidden nested knowledge repo; `secret-capture` passes `timeout: 200000`. `audit-2026-12-16-opencode-2x-statusbar-real-tui-check.md`.
+- **2026-12-16** — OpenCode 2.x status bar back as `opencode/`'s TUI half: context, edited files and git in every folder, knowledge rows only with `knowledge/`. Typecheck, 40 new tests, headless render pass; real-TUI capture pending. `audit-2026-12-16-opencode-2x-statusbar-port.md`.
+- **2026-12-15** — OpenCode rebuilt for 2.x on branch `opencode-2x` (landed on `main`): `opencode/` and `arwyl-extras/opencode/` plugins register the contract, skills and status-budget note; the 1.x copies, manifest sync and statusline are retired. `audit-2026-12-15-opencode-2x-port-review.md`.
 - **2026-09-12** — OpenCode package: an update now replaces what it installed (changed files rewritten,
   dropped skills removed, manifest-tracked); the project's own skills, `AGENTS.md`, and symlinks stay
   untouched. `0.1.1`. `decision-package-install.md`.
@@ -163,9 +171,9 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
   "Consequences accepted".
 - `secret-capture`'s macOS (`osascript`) and Windows dialog paths are unverified — only the Linux
   X11/Wayland `zenity` path has a real end-to-end test. Confirm or fix when either platform is next used.
-- OpenCode port gaps: no `sweep-secrets` backstop yet (`decision-secret-capture-scope.md`); statusline
-  reflect/curate detection and nonzero read/edit counts not yet exercised, checked via daily use
-  (`decision-opencode-statusline-design.md`).
+- OpenCode 2.x packages (on `main`, not pushed): the status bar's final 1.x-format layout was captured in the real 2.5
+  TUI (`decision-opencode-statusline-design.md`). The owner's opencode-level check of the server half is pending, and no
+  `sweep-secrets` backstop exists yet. `audit-2026-12-15-opencode-2x-port-review.md`, `decision-secret-capture-scope.md`.
 - `secret-capture` is categorically blocked by Claude Code's auto-mode classifier; confirmed working
   under manual mode. Auto-mode-with-allowlist specifically is untested, not known to fail.
   `incident-2026-07-31-secret-capture-auto-mode-block.md`.
