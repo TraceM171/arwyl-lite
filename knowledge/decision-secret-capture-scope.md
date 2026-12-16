@@ -42,8 +42,9 @@ risks above, not as a default follow-up.
 
 ## OpenCode port: no `sweep-secrets` backstop (yet)
 
-The OpenCode copy (`arwyl-extras/opencode/skills/secret-capture/`, with byte-identical `capture-secret.sh` /
-`cleanup-secret.sh` in `arwyl-extras/opencode/scripts/`) ships without the `Stop`-hook `sweep-secrets.sh` backstop the
+The OpenCode copy (`arwyl-extras/opencode/skills/secret-capture/`, with its scripts in `arwyl-extras/opencode/scripts/`:
+`cleanup-secret.sh` byte-identical, `capture-secret.sh` differing in the dialog wording, which says "the agent" instead
+of naming Claude because opencode can run any model) ships without the `Stop`-hook `sweep-secrets.sh` backstop the
 Claude Code plugin has (`stack.md`'s "Enforcement mechanisms"). `session.idle` exists in OpenCode's `Event`
 union and a generic `event` hook exists to observe it, but whether a server plugin's `event` hook reliably
 fires on `session.idle` in practice is unconfirmed — and project-local plugins load lazily (only after the

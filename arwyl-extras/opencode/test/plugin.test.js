@@ -81,6 +81,15 @@ test("the package ships only secret-capture and its scripts — no handoff, no t
   assert.deepEqual(readdirSync(join(PKG, "scripts")).sort(), ["capture-secret.sh", "cleanup-secret.sh"])
 })
 
+// opencode can run any model. Checked on the source, so the macOS dialog is covered on Linux too.
+test("the capture dialogs name no particular model or vendor", () => {
+  const script = readFileSync(join(PKG, "scripts", "capture-secret.sh"), "utf8")
+  assert.doesNotMatch(script, /Claude/i)
+  assert.match(script, /--title="The agent needs a secret"/)
+  assert.match(script, /with title \\"The agent needs a secret\\"/)
+  assert.match(script, /the agent never sees it/)
+})
+
 test("shipped skill text names no file the consumer does not have", () => {
   const text = readFileSync(bundledSkills()[0].path, "utf8")
   assert.doesNotMatch(text, /knowledge\/|phases\.md|AGENTS\.md|KNOWLEDGE_ORG\.md|\.opencode\/|bash (tool|call)/)

@@ -13,7 +13,7 @@ WHAT="${1:-a secret}"
 WHY="${2:-no reason given}"
 TIMEOUT_SECS="${ARWYL_SECRET_CAPTURE_TIMEOUT:-180}"
 
-# Both values are attacker-uncontrolled (Claude-authored, not raw user input),
+# Both values are attacker-uncontrolled (agent-authored, not raw user input),
 # but escape anyway so an embedded quote can't break the dialog tool's own
 # argument boundary or, worse, an AppleScript string literal.
 escape_dq() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
@@ -61,12 +61,12 @@ capture_linux() {
         # your password" template. --entry --hide-text is the dialog type
         # that actually renders custom --text while still masking input.
         run_with_timeout zenity --entry --hide-text \
-            --title="Claude Code needs a secret" \
+            --title="The agent needs a secret" \
             --text="Please paste: ${WHAT_ESC}
 
 Why: ${WHY_ESC}
 
-This value is written directly to disk; Claude never sees it." \
+This value is written directly to disk; the agent never sees it." \
             >"$OUT_FILE" 2>/dev/null || rc=$?
         return "$rc"
     fi
@@ -83,7 +83,7 @@ capture_macos() {
     local rc=0
     have osascript || return 4
     run_with_timeout osascript \
-        -e "display dialog \"Please paste: ${WHAT_ESC} — Why: ${WHY_ESC}\" default answer \"\" with hidden answer with title \"Claude Code needs a secret\"" \
+        -e "display dialog \"Please paste: ${WHAT_ESC} — Why: ${WHY_ESC}\" default answer \"\" with hidden answer with title \"The agent needs a secret\"" \
         -e "text returned of result" \
         >"$OUT_FILE" 2>/dev/null || rc=$?
     return "$rc"

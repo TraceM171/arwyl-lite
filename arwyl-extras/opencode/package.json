@@ -1,6 +1,6 @@
 {
   "name": "arwyl-extras-opencode",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Arwyl Extras for opencode 2.x: the secret-capture skill (with its scripts), registered by the plugin. Nothing written into the project. See knowledge/decision-package-install.md.",
