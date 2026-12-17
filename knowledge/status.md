@@ -23,7 +23,7 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Recent changes
 
-- **2026-12-17** — `arwyl-lite` bumped to `0.1.28` (owner's call) so the `.statusline-ignore` statusline change (`742f32b`) reaches Claude Code installs once pushed; committed locally. `decision-versioning.md`.
+- **2026-12-17** — `arwyl-lite` bumped to `0.1.28` (owner's call) so the `.statusline-ignore` statusline change (`742f32b`) reaches Claude Code installs; pushed. `decision-versioning.md`.
 - **2026-12-17** — OpenCode setup frozen for daily use; both packages load by local path. Reflect done; `main` (the 2.x packages, the status bar, the dialog fix) pushed to `origin`. Still unseen: a real reflect or curate clearing its nudge. `decision-package-install.md`.
 - **2026-12-16** — OpenCode `secret-capture` dialogs say "the agent" instead of naming Claude, since opencode can run any model; the Claude Code script is unchanged. `0.1.1`, landed on `main`. `decision-secret-capture-scope.md`.
 - **2026-12-16** — OpenCode 2.x work landed on `main` from `opencode-2x` (owner's approval; three commits). The 1.x-format status bar is seen in the real 2.5 TUI; the session total keeps its ` ~` (owner's call). `decision-opencode-statusline-design.md`.
@@ -179,8 +179,6 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
   AI-setup session — skills offered once and none in a folder without `knowledge/`, the `curate?` row, the `0.1.1`
   dialog text. Still unseen: the contract after a compaction, and a real `reflect`/`curate` clearing its nudge. The
   `sweep-secrets` backstop is out of scope (owner's call). `audit-2026-12-15-opencode-2x-port-review.md`.
-- `arwyl-lite` `0.1.28` (the `.statusline-ignore` statusline change, `742f32b`) is committed but not pushed: a Claude
-  Code install gets it only after a push. `decision-versioning.md`.
 - `secret-capture` is categorically blocked by Claude Code's auto-mode classifier; confirmed working
   under manual mode. Auto-mode-with-allowlist specifically is untested, not known to fail.
   `incident-2026-07-31-secret-capture-auto-mode-block.md`.
