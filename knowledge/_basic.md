@@ -21,7 +21,7 @@ For current state, see `status.md`. For distribution and design mechanics, see `
 | `_curated.md` | reserved marker — UTC timestamp of the last `curate` pass, read by the status line |
 | `.local/_basic.md` | owner-specific context |
 
-Dated records cite other files by bare name, written before the files were grouped into domains (2026-12-17); every name is unique across the tree. Consumer projects are never named here — they are "the field-test consumer", "the mobile-app consumer", "the research consumer", "the agent-harness consumer".
+Dated records cite other files by bare name, written before the files were grouped into domains (2026-12-17): there, a bare `status.md`, `stack.md` or `_basic.md` means the top-level file, `.local/…` means `knowledge/.local/`, and every other file name is unique across the tree. Consumer projects are never named here — they are "the field-test consumer", "the mobile-app consumer", "the research consumer", "the agent-harness consumer".
 
 ## Read order
 
