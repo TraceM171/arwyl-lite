@@ -23,6 +23,7 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Recent changes
 
+- **2026-12-17** — Scanned the owner's projects folder for 1.x opencode leftovers (manifest, copied `AGENTS.md`, `.opencode/skills`, `scripts`): none, nothing deleted. AI-setup's `.opencode/skills` are its harness repo's own tracked files. `decision-package-install.md`.
 - **2026-12-17** — `arwyl-lite` bumped to `0.1.28` (owner's call) so the `.statusline-ignore` statusline change (`742f32b`) reaches Claude Code installs; pushed. `decision-versioning.md`.
 - **2026-12-17** — OpenCode setup frozen for daily use; both packages load by local path. Reflect done; `main` (the 2.x packages, the status bar, the dialog fix) pushed to `origin`. Still unseen: a real reflect or curate clearing its nudge. `decision-package-install.md`.
 - **2026-12-16** — OpenCode `secret-capture` dialogs say "the agent" instead of naming Claude, since opencode can run any model; the Claude Code script is unchanged. `0.1.1`, landed on `main`. `decision-secret-capture-scope.md`.
