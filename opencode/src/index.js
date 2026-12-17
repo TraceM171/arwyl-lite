@@ -1,4 +1,4 @@
-// arwyl-lite for opencode 2.x (knowledge/decision-package-install.md).
+// arwyl-lite for opencode 2.x (knowledge/opencode-port/decision-package-install.md).
 //
 // Active only where the folder opencode was opened in has a `knowledge/` directory — the owner's deliberate
 // per-project opt-in. Anywhere else `setup` registers nothing, so the model gets exactly the request it would

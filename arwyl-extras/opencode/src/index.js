@@ -1,4 +1,4 @@
-// arwyl-extras for opencode 2.x (knowledge/decision-package-install.md, knowledge/decision-plugin-split.md).
+// arwyl-extras for opencode 2.x (knowledge/opencode-port/decision-package-install.md, knowledge/decision-plugin-split.md).
 //
 // Registers the `secret-capture` skill from this package's own skills/ directory, and nothing else — no handoff,
 // no thorough. It writes nothing into the project. Unlike arwyl-lite it has no `knowledge/` gate: extras has no

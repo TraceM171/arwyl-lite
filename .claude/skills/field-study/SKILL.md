@@ -7,7 +7,7 @@ description: Study how the arwyl system behaves in a real consumer project to fi
 
 Use when the maintainer wants to study how the arwyl system is *behaving* in a real third-party consumer project — its knowledge tree, its recent `reflect`/`curate` runs, its agent sessions — and turn what's found into concrete improvements to **this** repo.
 
-This is the skill behind the field reviews that produced most of arwyl's rules, and behind synthetic studies like `knowledge/audit-2026-07-17-retrievability-burial-test.md`. It generalizes that work so it can be pointed at any consumer.
+This is the skill behind the field reviews that produced most of arwyl's rules, and behind synthetic studies like `knowledge/conventions/audit-2026-07-17-retrievability-burial-test.md`. It generalizes that work so it can be pointed at any consumer.
 
 ## What this is, and what it is NOT
 
@@ -36,7 +36,7 @@ A gap is only a gap *relative to the current design*. Before calling something a
 You are judging the consumer against what arwyl prescribes *today*. Load, from this repo:
 
 - `claude_code/KNOWLEDGE_ORG.md`, `claude_code/AGENTS.md`, and the skill files (`reflect.md`, `curate.md`, `arwyl-extras/skills/handoff/SKILL.md`) — the rules and workflows the consumer's agents were meant to follow.
-- `knowledge/status.md` and `knowledge/decision-*.md` — the current design decisions and their rationale, so you don't re-flag something already decided or re-open a settled choice.
+- `knowledge/status.md` and the decision files (`knowledge/decision-*.md`, `knowledge/*/decision-*.md`) — the current design decisions and their rationale, so you don't re-flag something already decided or re-open a settled choice.
 
 ### 2. Establish the consumer's baseline
 
@@ -57,7 +57,7 @@ Draw from as many of these as exist:
 
 **c. Agent behaviour in session transcripts** (the richest source, when available). This is where the field reviews found the sharpest rules — agents making failed direct-read attempts for a file that only exists in the plugin cache (16 in one review), acting on a stale `status.md` assumption, or batching learnings instead of capturing live. Look for: instructions that did not produce the intended behaviour, tool calls wasted, files that should have been read and weren't, the consultation contract ignored.
 
-**Liveness caution, learned the hard way (`audit-2026-09-02-field-study-ai-setup.md`):** if a consumer has a `thorough` `deep`/`max` run with branches still `launched`, do not conclude it's interrupted from subagent transcripts alone — a subagent's transcript can look stale mid-research and its results file can still be empty simply because it hasn't finished yet, not because anything died. Check the **orchestrating session's own transcript** for recency/advancement (its last event's timestamp, `pendingBackgroundAgentCount`) before diagnosing an interruption; a subagent dispatch in this harness keeps running toward completion independently of how it's currently being observed.
+**Liveness caution, learned the hard way (`knowledge/extras/audit-2026-09-02-field-study-thorough-deep.md`):** if a consumer has a `thorough` `deep`/`max` run with branches still `launched`, do not conclude it's interrupted from subagent transcripts alone — a subagent's transcript can look stale mid-research and its results file can still be empty simply because it hasn't finished yet, not because anything died. Check the **orchestrating session's own transcript** for recency/advancement (its last event's timestamp, `pendingBackgroundAgentCount`) before diagnosing an interruption; a subagent dispatch in this harness keeps running toward completion independently of how it's currently being observed.
 
 **d. The focus areas** from the arguments. Investigate each with evidence. If the real logs neither confirm nor deny a suspected gap, say so plainly — and consider a synthetic test (step 5) rather than guessing.
 
@@ -66,11 +66,11 @@ Draw from as many of these as exist:
 - **Evidence** — concrete and cited: a file, a commit, a transcript excerpt. No "it seems like".
 - **Classification** — consumer error / **system gap** / needs-more-evidence.
 - For a system gap: **which file in this repo owns it**, and *why the current wording or mechanism failed to prevent it*.
-- **Honesty discipline** (from `knowledge/audit-2026-07-17-retrievability-burial-test.md`): an observed, repeated failure is strong evidence; a single occurrence, or a plausible-but-unseen worry, is weak. Do not promote a hypothesis to a gap. The project's bar is evidence-first (`knowledge/_basic.md`) — a rule change wants a real failure behind it.
+- **Honesty discipline** (from `knowledge/conventions/audit-2026-07-17-retrievability-burial-test.md`): an observed, repeated failure is strong evidence; a single occurrence, or a plausible-but-unseen worry, is weak. Do not promote a hypothesis to a gap. The project's bar is evidence-first (`knowledge/_basic.md`) — a rule change wants a real failure behind it.
 
 ### 5. When real evidence is inconclusive: a synthetic test
 
-If a gap is *suspected* but the consumer's real logs don't settle it, reproduce it synthetically — the method already recorded in `knowledge/audit-2026-07-17-retrievability-burial-test.md`:
+If a gap is *suspected* but the consumer's real logs don't settle it, reproduce it synthetically — the method already recorded in `knowledge/conventions/audit-2026-07-17-retrievability-burial-test.md`:
 
 - Build the **minimal conditions** that would trigger it (a small synthetic tree, a seeded input).
 - **Pre-register a rubric**, and plant a distinctive shibboleth so a "pass" is measurable, not interpretable after the fact.
@@ -88,6 +88,8 @@ Produce a findings report, ranked by **confidence × breadth** (how many consume
 - **What's working** — briefly. A rule demonstrably doing its job is worth knowing too, and guards against "fixing" something that isn't broken.
 
 Do **not** auto-apply changes to this repo. Surface findings and proposals; the maintainer decides what earns a rule, often after a confirming test. If a finding warrants a change, suggest capturing the study itself as a dated `audit-*.md` here and the resulting choice as a `decision-*.md` — the same audit + decision pairing this skill's own worked example used.
+
+**Never name the consumer in anything written to this repo** — the shared `knowledge/` tree, commit messages, skill text — since all of it is published. Use its generic label ("the mobile-app consumer"); the label-to-name map is in `knowledge/.local/_basic.md`, and a new consumer gets a new label there.
 
 ## Boundaries
 

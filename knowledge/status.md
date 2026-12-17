@@ -4,7 +4,7 @@
 
 ## Current version
 
-`arwyl-lite` `0.1.28` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.5`
+`arwyl-lite` `0.1.28` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.6`
 (`arwyl-extras/.claude-plugin/plugin.json`). Both from marketplace `arwyl-lite-marketplace` → GitHub
 `TraceM171/arwyl-lite`, two `source` entries in one `.claude-plugin/marketplace.json`. The OpenCode 2.x packages:
 `opencode/package.json` `0.2.0`,
@@ -17,12 +17,13 @@ copy directly regardless, see `conventions/incident-2026-09-02-statusline-unborn
 Deliberation). `arwyl-extras` changes through `0.2.2` were verified by running the working-copy scripts
 directly, not through the plugin cache path. Of the versions since, `0.3.1`, `0.3.3`, and `0.3.4` are each
 confirmed live through a real cache path on a real consumer — see Recent changes below for which run
-confirmed each, and the linked incident/audit files for the evidence; `0.3.2` (superseded same-day) and
-`0.3.5` are not cache-verified. `installed_plugins.json`-style metadata is not reliable evidence of a
+confirmed each, and the linked incident/audit files for the evidence; `0.3.2` (superseded same-day),
+`0.3.5` and `0.3.6` are not cache-verified. `installed_plugins.json`-style metadata is not reliable evidence of a
 consumer's actual version — see `stack.md` — trust the cache path or behavioural evidence.
 
 ## Recent changes
 
+- **2026-12-17** — `arwyl-extras` `0.3.6`: the shipped `thorough` skill cited moved knowledge files, one by a project-named name; it now cites `arwyl-lite`'s tree by current name. README, `field-study` (plus the no-naming rule), pre-commit and OpenCode comments repointed. `decision-versioning.md`.
 - **2026-12-17** — curate: `knowledge/` grouped into three domains (`conventions/`, `extras/`, `opencode-port/`); project names replaced by generic labels across the shared tree, frozen records included (owner's rule). `_basic.md`.
 - **2026-12-17** — Scanned the owner's projects folder for 1.x opencode leftovers (manifest, copied `AGENTS.md`, `.opencode/skills`, `scripts`): none, nothing deleted; the agent-harness consumer's `.opencode/skills` are its own tracked files. `opencode-port/decision-package-install.md`.
 - **2026-12-17** — `arwyl-lite` bumped to `0.1.28` (owner's call) so the `.statusline-ignore` statusline change (`742f32b`) reaches Claude Code installs; pushed. `decision-versioning.md`.

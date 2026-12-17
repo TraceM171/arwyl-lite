@@ -68,7 +68,7 @@ config to have it in every project, or in one project's `opencode.json`:
 
 Take either one or both; neither needs the other. There is nothing to install — no `npm install`. The plugins supply
 their instructions and skills themselves: **nothing is copied into a project and nothing is written there** — no
-`AGENTS.md`, no `.opencode/` folder (`knowledge/decision-package-install.md`).
+`AGENTS.md`, no `.opencode/` folder (`knowledge/opencode-port/decision-package-install.md`).
 
 **`opencode/` — arwyl-lite.** Two halves. The **server half** acts only in a project whose folder (the one
 opencode was opened in) has a `knowledge/` directory; anywhere else it registers nothing, so the model gets the
@@ -93,7 +93,7 @@ holding a `.statusline-ignore` file is skipped. Only in a folder with `knowledge
 own when `knowledge/` is a repo (also inside a project repo), the read/edited counts `4 (100%) · 3 (75%)`, and the
 `reflect?` / `curate?` nudges. It shows no model, context or cost: opencode's own footer shows the context figure and
 its message labels the model. It needs a sidebar, so it is hidden in narrow terminals and in subagent sessions
-(`knowledge/decision-opencode-statusline-design.md`).
+(`knowledge/opencode-port/decision-opencode-statusline-design.md`).
 
 **`arwyl-extras/opencode/` — arwyl-extras.** Registers the `secret-capture` skill (with its scripts) in every
 project — it has no `knowledge/` gate — and nothing else: no `handoff`, no `thorough`.
@@ -105,7 +105,8 @@ Tests (Node 22+, no dependencies): `npm test` in `opencode/` and in `arwyl-extra
 component has a separate headless render check, `npm run test:tui` in `opencode/` (it runs the opencode binary as
 Bun and needs a directory that has `solid-js` and `@opentui/solid` — see the header of `test/tui/bar.render.tsx`).
 What the tests cannot show — behaviour on a real opencode host, and the real TUI — is listed in
-`knowledge/audit-2026-12-15-opencode-2x-port-review.md` and `knowledge/audit-2026-12-16-opencode-2x-statusbar-port.md`.
+`knowledge/opencode-port/audit-2026-12-15-opencode-2x-port-review.md` and
+`knowledge/opencode-port/audit-2026-12-16-opencode-2x-statusbar-port.md`.
 The 1.x package (copied `AGENTS.md`, manifest sync, symlink install, the `sidebar_footer` statusline) is retired and
 in git history; the status bar was re-ported for 2.x.
 
@@ -226,7 +227,7 @@ asking you to paste the value into chat.
 The capture script runs as an ordinary foreground `shell` call, no backgrounding or polling. The skill has the agent pass
 `timeout: 200000` on that call, because 2.x's `shell` waits 120s by default and moves a longer command to the
 background rather than killing it, and the script's own bound is 180s. There is **no background-sweep backstop** on
-OpenCode (`knowledge/decision-secret-capture-scope.md`) — the skill's own explicit cleanup step is the only
+OpenCode (`knowledge/extras/decision-secret-capture-scope.md`) — the skill's own explicit cleanup step is the only
 cleanup that happens.
 
 **Use:** The agent invokes this itself when a task needs a secret it has no other way to obtain — you
@@ -243,7 +244,7 @@ single-handed; `deep` fans the checklist out to parallel `investigator` subagent
 finer and adds an adversarial verification pass grading each finding CONFIRMED/UNCONFIRMED. The
 deliverable follows the task — a findings report, a plan, or an analysis with recommendations, not
 always a report. Only `standard`'s enumerate-first step is backed by an observed failure — `deep`/`max`
-are a reasoned bet, not yet evidence-confirmed (`knowledge/decision-thorough-skill.md`).
+are a reasoned bet, not yet evidence-confirmed (`knowledge/extras/decision-thorough-skill.md`).
 
 **Use:** Ask for something thoroughly/exhaustively, without missing detail, in any domain, or name a
 level explicitly ("thorough at max").
