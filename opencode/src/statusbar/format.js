@@ -14,21 +14,6 @@ export const ROW_BUDGET = 38
 export const pct = (n, total) => (total ? Math.min(100, Math.round((n / total) * 100)) : 0)
 
 /**
- * `session +A-D`: the lines the session's own edit calls added and removed. A trailing ` ~` says some total is a floor:
- * a file the session overwrote has no line count to add.
- * @param {number} ins
- * @param {number} del
- * @param {boolean} [approximate]
- * @returns {Part[]}
- */
-export function sessionParts(ins, del, approximate = false) {
-  return [
-    ["session ", "label"],
-    [`+${ins}-${del}${approximate ? " ~" : ""}`, "value"],
-  ]
-}
-
-/**
  * `● label branch ↑a↓b +ins-del`: one repo. `label` is "" for the project root, `svc/ ` for a nested repo.
  * @param {{ok: boolean, branch?: string, ins?: number, del?: number, ahead?: number, behind?: number}} status
  * @param {string} [label]

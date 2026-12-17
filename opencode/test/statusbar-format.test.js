@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { gitParts, knowledgeCountParts, nudgeParts, pct, ROW_BUDGET, rowText, sessionParts } from "../src/statusbar/format.js"
+import { gitParts, knowledgeCountParts, nudgeParts, pct, ROW_BUDGET, rowText } from "../src/statusbar/format.js"
 
 // The panel is about 40 cells and clips a longer row. These are the rows the bar draws, in the 1.x format, measured.
 const cells = (text) => [...text].length // every character in these rows is one cell wide
@@ -10,21 +10,13 @@ test("the budget leaves room inside a 40-cell panel", () => {
   assert.ok(ROW_BUDGET <= 38)
 })
 
-test("the session row is `session +A-D`, with ` ~` only when a total is a floor", () => {
-  assert.equal(rowText(sessionParts(12, 3)), "session +12-3")
-  assert.equal(rowText(sessionParts(0, 0)), "session +0-0")
-  assert.equal(rowText(sessionParts(12, 3, true)), "session +12-3 ~")
-  assert.deepEqual(sessionParts(1, 1).map(([, tone]) => tone), ["label", "value"]) // muted "session ", normal "+A-D"
-})
-
 test("the counts row is the 1.x one: `4 (100%) · 3 (75%)`, no words", () => {
   assert.equal(rowText(knowledgeCountParts(4, 3, 4)), "4 (100%) · 3 (75%)")
   assert.equal(rowText(knowledgeCountParts(0, 0, 0)), "0 (0%) · 0 (0%)")
   assert.deepEqual(knowledgeCountParts(4, 3, 4).map(([, tone]) => tone), ["value", "label", "value", "label", "value", "label", "value", "label"])
 })
 
-test("the session row and the counts row fit for the worst realistic counts", () => {
-  for (const [ins, del, approximate] of [[0, 0, false], [9999, 9999, true], [123456, 654321, true]]) fits(rowText(sessionParts(ins, del, approximate)))
+test("the counts row fits for the worst realistic counts", () => {
   for (const [read, edited, total] of [[1, 1, 1], [4, 3, 4], [99, 99, 99], [100, 100, 100], [999, 999, 999], [9999, 9999, 9999]]) {
     fits(rowText(knowledgeCountParts(read, edited, total)))
   }

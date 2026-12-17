@@ -2,25 +2,25 @@
 
 **Status:** ACTIVE since 2026-09-12 (1.x `sidebar_footer` port). Re-ported for opencode 2.x on 2026-12-15 at the
 owner's request (`decision-package-install.md`); revised 2026-12-16, after the owner's setup run, back to the 1.x bar's
-rows (the rows it had drifted to: Rejected). The 1.x file is in git history: `opencode/plugins/statusline.tui.tsx`.
+rows (the rows it had drifted to: Rejected). Revised 2026-12-17, after real use: the `session +A-D` row removed (owner).
+The 1.x file is in git history: `opencode/plugins/statusline.tui.tsx`.
 **Decision:** The status bar is the `./tui` half of the `opencode/` package (`src/tui.tsx`, plugin id
-`arwyl-lite-tui`). It draws the **same rows as the 1.x bar, in the same format and colours**, and claims
+`arwyl-lite-tui`). It draws the **rows of the 1.x bar, in the same format and colours, except its session row**, and claims
 `sidebar.footer` by `prepend` — one claim, in one place only — so it stands at the bottom of the right panel as the
 1.x bar did, just above the host's own directory line. It only reads — it cannot change a request or call a model.
 
 Top to bottom (`src/statusbar/format.js` holds the text of every row; muted = label, normal = value):
 
-- **Every folder:** `session +A-D` (muted `session `, normal `+A-D`; `+0-0` before any edit, as Claude Code's line
-  prints it), then one row per git repo up to three levels under the folder: `● label branch ↑a↓b +ins-del` (the dot
+- **Every folder:** one row per git repo up to three levels under the folder: `● label branch ↑a↓b +ins-del` (the dot
   coloured by the repo's state, the diff only when there is one). Repo discovery honours `.statusline-ignore`.
-- **Only where the folder has `knowledge/`** (decided on every refresh, not at setup): one blank row, the knowledge
+- **Only where the folder has `knowledge/`** (decided on every refresh, not at setup): one blank row (when a repo row
+  is above it), the knowledge
   repo's row when `knowledge/` is a git repo of its own (no label, as in 1.x; also when the folder is itself a repo —
   the repo scan stops at a root that is one, so `knowledge/` is checked directly, and `.statusline-ignore` still opts
   it out), the counts `4 (100%) · 3 (75%)` (read, then edited, each with its share of the tree; no words), and the
   `● reflect? (reason)` / `● curate? (dirtiness)` nudges.
 - **Clicks:** a repo row opens that repo's changed files with their diffs; the counts row opens the knowledge read and
-  edited lists (with a `dirty` marker); the `session` row opens the files this session's edit calls changed. The
-  session row looks like plain text — the click is only an extra.
+  edited lists (with a `dirty` marker).
 - **Never shown:** model, context, cost, rate-limit countdown, effort level. Context stays in opencode's own footer and
   the model in its message labels.
 
@@ -33,13 +33,9 @@ Top to bottom (`src/statusbar/format.js` holds the text of every row; muted = la
   design (`audit-2026-09-12-opencode-statusline-feasibility.md`) the reference for anything not listed here.
 - **The earlier brief was wrong, by the owner's own account.** "Inert where there is no `knowledge/`" was meant
   for the contract, the skills and the status note — the parts that touch a request. The bar is a view; a folder
-  without a knowledge tree still has git repos and a session worth watching. So only its knowledge rows (and the
+  without a knowledge tree still has git repos worth watching. So only its knowledge rows (and the
   blank row that sets them apart) are gated, and the gate is per refresh: a folder that gains `knowledge/` shows them
   at the next tick.
-- **`session +A-D` is counted from the session's own edit calls,** not from the 1.x source `session.diff`, which is
-  not session-scoped: the sum of the additions and deletions the session's write and edit calls recorded. A file the
-  session overwrote has no recorded count, so the total is marked ` ~` (a floor) — the one deviation from the 1.x
-  text. **The owner chose to keep it (2026-12-16)** when it was put to them as a possible removal.
 - **`sidebar.footer` (`prepend`), not `sidebar.content`:** the owner found the first 2.x port at the top of the panel
   (`sidebar.content` `prepend`) while the 1.x bar sat at the bottom, in `sidebar_footer`. The host mounts
   `sidebar.footer` as a pinned block below the scrolling panels, and its own `opencode.sidebar.footer` claims it by
@@ -48,8 +44,8 @@ Top to bottom (`src/statusbar/format.js` holds the text of every row; muted = la
   to `append` puts it below that line. Exactly one claim exists, so the bar never shows twice.
 - **Every row fits 38 cells** (`ROW_BUDGET` in `format.js`): the panel is about 40 wide and opencode clips a longer
   row, drawing the ellipsis in white, which vanishes on a light theme. The 1.x counts row is short (`999 (100%) ·
-  999 (100%)` is 23 cells), so the earlier wording that overflowed is gone; a test measures the session, counts and
-  nudge rows for the worst counts. A repo row depends on the branch and label length and is cut by the panel.
+  999 (100%)` is 23 cells), so the earlier wording that overflowed is gone; a test measures the counts and nudge rows
+  for the worst counts. A repo row depends on the branch and label length and is cut by the panel.
 - **Git is read asynchronously with git's stderr captured.** A synchronous call blocks the renderer on every
   refresh across several repos, and an inherited stderr writes onto the terminal and corrupts the screen (the
   1.x port hit the latter live). Discovery follows `claude_code/statusline.py`: no symlinks, no dot-directories,
@@ -61,20 +57,22 @@ Top to bottom (`src/statusbar/format.js` holds the text of every row; muted = la
 
 ## Rejected
 
+- **The `session +A-D` row and its dialog** (the 1.x row, counted from the session's own edit calls; kept on 2026-12-16,
+  removed 2026-12-17 after real use): the owner can already see the added and removed lines on the repo rows and the
+  knowledge repo row. What goes with it: the list, with patches, of the files this session edited, including files
+  outside any repo.
 - **A context row, a model row** (tried 2026-12-16, removed): the 1.x bar had neither; opencode's footer already shows
   the context figure and its message labels the model (the owner: it "already shows 'strong tier'"). The owner's plan
   to hide the native Context block is not needed for this bar. The lookup code (`ModelInfo.name`, token totals,
   context windows) was deleted with them; git history has it.
 - **`edited N files`, the three newest file names and `+N more`** (tried, removed): not in the 1.x bar, which showed
-  the session's line counts only. The file list survives as the `session` row's click dialog.
+  the session's line counts only.
 - **Words in the counts row** (`knowledge read 4 (100%) · edited 3`, tried): not the 1.x format; the bare
   `4 (100%) · 3 (75%)` is also short enough that no percentage has to be dropped to fit the panel.
 - **A `knowledge ` label on the knowledge repo row** (tried): the 1.x row had none; it sits right above the counts.
 - **Gating the bar at setup on `knowledge/`** (the server half's rule) — see the second point under Why.
 - **`sidebar.content`, `prepend` or `append`** — the first port's top-of-panel placement. Claiming both slots was
   ruled out too: the bar lives in one place.
-- **A session-wide diff dialog built from `git diff`** — it cannot attribute which changes the agent made; the
-  `session` row's dialog shows only the patches the edit calls themselves returned.
 - **Copying the Python statusline's knowledge-repo rule** (the repo line only when the scan lists `knowledge/`) — it
   hides a nested knowledge repo under a project repo. The 2.x bar does not copy that gap.
 
@@ -83,7 +81,7 @@ Top to bottom (`src/statusbar/format.js` holds the text of every row; muted = la
 - The bar shows only while the sidebar does: it is hidden in narrow terminals (about 120 columns) and in child
   sessions, which render no sidebar slot.
 - The footer does not scroll: the host pins it under the scrolling panels (it will not shrink), so many repos take
-  room from the MCP/todo panels above it. The bar is short now (one row, the repos, five knowledge rows at most);
+  room from the MCP/todo panels above it. The bar is short now (the repos, five knowledge rows at most);
   cap the repo rows if a capture shows crowding.
 - Reflect/curate detection reads three forms (typed `/reflect`, the `skill` tool's `{id}`, a stored skill message).
   A real 2.x session confirmed the `skill` tool form: `reflect?` cleared once the model loaded the skill and stayed
@@ -94,11 +92,12 @@ Top to bottom (`src/statusbar/format.js` holds the text of every row; muted = la
   real-TUI check of colours in a dark and a light terminal, the dialogs' content and `reflect?` clearing
   (`audit-2026-12-16-opencode-2x-statusbar-real-tui-check.md`). The final 1.x-format layout was then captured in the
   real 2.5 TUI (the agent-harness session, in the lab), in a dark and a light terminal, in a folder with a repo and a
-  `knowledge/` and in a plain folder: the bar sits at the bottom of the panel, and the three dialogs (a repo row, the
-  counts row, the `session` row) open with the right content. In a plain folder with no repo and no `knowledge/` it
-  is one row, `session +0-0`. The headless render checks the exact rows, the blank row only with knowledge rows, the
+  `knowledge/` and in a plain folder: the bar sits at the bottom of the panel, and the dialogs (a repo row, the counts
+  row) open with the right content. In a plain folder with no repo and no `knowledge/` the bar draws nothing. The
+  headless render checks the exact rows, the blank row only between a repo row and knowledge rows, the
   one slot claim, and lays the claim out in a stand-in for the host's panel (built from reading the 2.5 binary), with
-  the bar first and the host's directory line last.
+  the bar first and the host's directory line last. The 2026-12-17 removal passed the Node tests and the headless
+  render, and was seen in the lab's real 2.5.1 TUI beside `main`, in a repo with a nested knowledge repo.
 
 ## Deliberation
 

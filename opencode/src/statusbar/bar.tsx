@@ -5,7 +5,7 @@
 import type { Plugin } from "@opencode/plugin/tui"
 import { relative } from "node:path"
 import { createEffect, createSignal, For, on, onCleanup, onMount, Show, type JSX } from "solid-js"
-import { gitParts, knowledgeCountParts, nudgeParts, sessionParts } from "./format.js"
+import { gitParts, knowledgeCountParts, nudgeParts } from "./format.js"
 import { gitDiffPatches, gitFileStats, truncateDiffLines } from "./git.js"
 import { toMillis } from "./session.js"
 import { computeSnapshot } from "./snapshot.js"
@@ -14,7 +14,6 @@ const REFRESH_MS = 3000
 
 type Context = Plugin.Context
 type Snapshot = Awaited<ReturnType<typeof computeSnapshot>>
-type Edited = Snapshot["edited"]["files"][number]
 type Knowledge = NonNullable<Snapshot["knowledge"]>
 
 /** The theme, read through on every access. A theme switch changes the values inside `ctx.theme` in place, so
@@ -202,15 +201,6 @@ export function Bar(props: { ctx: Context; sessionID: string }) {
     const rows = files.map((f) => ({ path: f.path, label: `+${f.a} -${f.d}`, patch: patches[f.path] }))
     openSized(() => <ChangedFiles c={c} rows={rows} empty="no changes" height={height()} />)
   }
-  const openEdited = () => {
-    const files = snap()?.edited.files ?? []
-    const rows = files.map((f: Edited) => ({
-      path: relative(directory, f.path) || f.path,
-      label: f.exact ? `+${f.ins} -${f.del}` : "rewritten — no line count",
-      patch: f.patches.length ? f.patches.join("\n") : undefined,
-    }))
-    openSized(() => <ChangedFiles c={c} rows={rows} empty="nothing edited yet" height={height()} />)
-  }
   const openKnowledge = () => {
     const k = snap()?.knowledge
     if (!k) return
@@ -229,24 +219,18 @@ export function Bar(props: { ctx: Context; sessionID: string }) {
     </text>
   )
 
-  // The 1.x bar, top to bottom: the session's line counts, one row per repo, then — only with a knowledge/ — a blank
-  // row, the knowledge repo, the read/edited counts, and the reflect? / curate? nudges.
+  // The 1.x bar without its session row: one row per repo, then — only with a knowledge/ — the knowledge repo, the
+  // read/edited counts and the reflect? / curate? nudges, set apart by a blank row when a repo row is above them.
   return (
     <box flexDirection="column" gap={0}>
-      <Show when={snap()}>
-        {(s: () => Snapshot) => (
-          <text onMouseUp={openEdited} wrapMode="none" truncate>
-            {spans(sessionParts(s().edited.ins, s().edited.del, s().edited.approximate))}
-          </text>
-        )}
-      </Show>
-
       <For each={snap()?.repos ?? []}>{(r) => gitLine(r.status, r.label, () => void openRepo(r.path))}</For>
 
       <Show when={snap()?.knowledge}>
         {(k: () => Knowledge) => (
           <>
-            <text>{" "}</text>
+            <Show when={(snap()?.repos.length ?? 0) > 0}>
+              <text>{" "}</text>
+            </Show>
             <Show when={k().repo}>{(repo: () => NonNullable<Knowledge["repo"]>) => gitLine(repo().status, "", () => void openRepo(repo().path))}</Show>
             <text onMouseUp={openKnowledge} wrapMode="none" truncate>
               {spans(knowledgeCountParts(k().readFiles.length, k().editedFiles.length, k().total))}

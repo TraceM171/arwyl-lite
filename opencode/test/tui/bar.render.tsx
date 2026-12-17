@@ -70,19 +70,20 @@ async function frameOf(ctx: any, width = 42, height = 16) {
 
 const rowsOf = (frame: string) => frame.split("\n").map((r) => r.trimEnd())
 const WORDS = /context|model|edited|deepseek|strong tier|knowledge read|more\b/ // what the 1.x bar never drew
+const SESSION = /session \+/ // the 1.x session row, removed on the owner's call (2026-12-17)
 
-// 1. A folder with no knowledge/: `session +A-D` and the repo — and nothing else: no knowledge rows, no blank row.
+// 1. A folder with no knowledge/: the repo — and nothing else, no session row: no knowledge rows, no blank row.
 const plain = project("plain", { "src/a.js": "one\n", "README.md": "x\n" })
 const plainFrame = await frameOf(fakeCtx(plain, [{ id: "u", type: "user", time: { created: 1 }, text: "go" }, step(edit("src/a.js", 3, 1), tool("write", { path: "README.md", content: "a\nb\n" }, "Created file successfully: README.md"))]))
 console.log("--- folder without knowledge/ ---\n" + plainFrame)
 const plainRows = rowsOf(plainFrame)
-assert.equal(plainRows[0], "session +5-1")
-assert.equal(plainRows[1], "● main ↑0↓0 +1-0")
-assert.equal(plainRows.slice(2).join("").trim(), "", "nothing after the repo row: no blank row, no knowledge rows")
+assert.equal(plainRows[0], "● main ↑0↓0 +1-0")
+assert.equal(plainRows.slice(1).join("").trim(), "", "nothing after the repo row: no blank row, no knowledge rows")
+assert.doesNotMatch(plainFrame, SESSION)
 assert.doesNotMatch(plainFrame, WORDS)
 assert.doesNotMatch(plainFrame, /reflect\?|curate\?/)
 
-// 2. A folder with knowledge/: session, repo, one blank row, then counts and the reflect? nudge (three dirty edits).
+// 2. A folder with knowledge/: repo, one blank row, then counts and the reflect? nudge (three dirty edits).
 const withKnowledge = project("with-knowledge", { "src/a.js": "one\n", "knowledge/_basic.md": "# i\n", "knowledge/status.md": "# s\n" })
 const messages = [
   { id: "u", type: "user", time: { created: 1 }, text: "go" },
@@ -91,12 +92,12 @@ const messages = [
 const knowledgeFrame = await frameOf(fakeCtx(withKnowledge, messages))
 console.log("--- folder with knowledge/ ---\n" + knowledgeFrame)
 const kRows = rowsOf(knowledgeFrame)
-assert.equal(kRows[0], "session +3-0")
-assert.equal(kRows[1], "● main ↑0↓0 +1-0")
-assert.equal(kRows[2], "", "the blank row, drawn because knowledge rows follow")
-assert.equal(kRows[3], "1 (50%) · 3 (100%)")
-assert.equal(kRows[4], "● reflect? (dirtiness)")
-assert.equal(kRows[5], "")
+assert.equal(kRows[0], "● main ↑0↓0 +1-0")
+assert.equal(kRows[1], "", "the blank row, between the repo and the knowledge rows")
+assert.equal(kRows[2], "1 (50%) · 3 (100%)")
+assert.equal(kRows[3], "● reflect? (dirtiness)")
+assert.equal(kRows[4], "")
+assert.doesNotMatch(knowledgeFrame, SESSION)
 assert.doesNotMatch(knowledgeFrame, WORDS)
 
 // 3. The worst realistic counts row (a 100-file tree, every file read and edited) in a 38-cell panel: not clipped.
@@ -109,7 +110,7 @@ const bigMessages = [
 const bigFrame = await frameOf(fakeCtx(big, bigMessages), 38, 12)
 console.log("--- worst counts row, 38 cells wide ---\n" + bigFrame)
 const bigRows = rowsOf(bigFrame)
-assert.equal(bigRows[0], "session +100-0")
+assert.equal(bigRows[0], "● main ↑0↓0 +1-0")
 assert.ok(bigRows.includes("100 (100%) · 100 (100%)"))
 assert.ok(bigRows.includes("● reflect? (dirtiness)") && bigRows.includes("● curate? (dirtiness)"))
 assert.ok(bigRows.every((r) => [...r].length <= 38))
@@ -131,11 +132,19 @@ writeFileSync(join(nested, "knowledge/a.md"), "a\nb\nc\n")
 const nestedFrame = await frameOf(fakeCtx(nested, [{ id: "u", type: "user", time: { created: 1 }, text: "hi" }]))
 console.log("--- project repo with a nested knowledge repo ---\n" + nestedFrame)
 const nRows = rowsOf(nestedFrame)
-assert.deepEqual(nRows.slice(0, 5), ["session +0-0", "● main ↑0↓0", "", "● main ↑0↓0 +2-0", "0 (0%) · 0 (0%)"])
+assert.deepEqual(nRows.slice(0, 5), ["● main ↑0↓0", "", "● main ↑0↓0 +2-0", "0 (0%) · 0 (0%)", ""])
 
-// 5. A session with no edits yet: `session +0-0`, as Claude Code's line prints it.
-const emptyFrame = await frameOf(fakeCtx(plain, [{ id: "u", type: "user", time: { created: 1 }, text: "hi" }]))
-assert.equal(rowsOf(emptyFrame)[0], "session +0-0")
+// 5. Nothing above the knowledge rows (no repo at all, or the knowledge repo alone): no blank row on top.
+const noGit = project("no-git", { "knowledge/_basic.md": "# i\n" }, false)
+const noGitRows = rowsOf(await frameOf(fakeCtx(noGit, [{ id: "u", type: "user", time: { created: 1 }, text: "hi" }])))
+assert.equal(noGitRows[0], "0 (0%) · 0 (0%)")
+const onlyKnowledge = project("only-knowledge-repo", { "knowledge/_basic.md": "# i\n" }, false)
+for (const args of [["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", "init"]]) sh(join(onlyKnowledge, "knowledge"), ...args)
+const onlyRows = rowsOf(await frameOf(fakeCtx(onlyKnowledge, [{ id: "u", type: "user", time: { created: 1 }, text: "hi" }])))
+assert.deepEqual(onlyRows.slice(0, 3), ["● main ↑0↓0", "0 (0%) · 0 (0%)", ""])
+// With no repo and no knowledge/ the bar draws nothing at all.
+const bare = project("bare", { "a.txt": "x\n" }, false)
+assert.equal((await frameOf(fakeCtx(bare, [{ id: "u", type: "user", time: { created: 1 }, text: "hi" }]))).trim(), "")
 
 // 6. The slot: one claim, on `sidebar.footer` only, and it renders from that slot's input ({sessionID}) alone. The host
 // mounts that slot as a pinned block under the scrolling panels, with its own directory line after the bar's claim
@@ -168,8 +177,7 @@ hostLike.renderer.destroy()
 console.log("--- the claim in a host-like panel (content above, footer pinned below) ---\n" + hostFrame)
 const rows = rowsOf(hostFrame)
 const at = (re: RegExp) => rows.findIndex((r) => re.test(r))
-assert.ok(at(/MCP \/ todo/) >= 0 && at(/MCP \/ todo/) < at(/^session \+3-1$/), "the bar sits below the scrolling panels")
-assert.ok(at(/^session \+3-1$/) < at(/^● main/), "session row first, then the repo")
+assert.ok(at(/MCP \/ todo/) >= 0 && at(/MCP \/ todo/) < at(/^● main/), "the bar sits below the scrolling panels")
 assert.ok(at(/^● main/) < at(/~\/proj:main/), "the host's own directory line stays last")
 assert.equal(rows.at(-1) ?? "", "", "the last frame row is blank padding below the host's line")
 

@@ -30,39 +30,23 @@ const skillTool = (id, status = "completed") => tool("skill", { id }, { status, 
 
 const sum = (messages, knowledge = KDIR) => summarize(scanSession(messages, DIR), knowledge)
 
-test("edited files come from completed write and edit calls, with their own line counts", () => {
+test("completed write and edit calls count as edits; a relative and an absolute spelling are the same file", () => {
   const s = sum([
     user("go"),
     assistant([write("src/new.js", "a\nb\nc\n"), edit("src/old.js", 4, 1), edit("/work/proj/src/old.js", 2, 2), read("src/seen.js")]),
   ])
-  assert.deepEqual(s.files.map((f) => f.path), ["/work/proj/src/old.js", "/work/proj/src/new.js"]) // most recent first
-  const old = s.files.find((f) => f.path.endsWith("old.js"))
-  assert.equal(old.ins, 6) // a relative and an absolute spelling are the same file
-  assert.equal(old.del, 3)
-  assert.equal(old.patches.length, 2)
-  assert.equal(s.files.find((f) => f.path.endsWith("new.js")).ins, 3)
-  assert.equal(s.ins, 9)
-  assert.equal(s.del, 3)
-  assert.equal(s.approximate, false)
+  assert.deepEqual([...s.nonKnowledgeEdits].sort(), ["/work/proj/src/new.js", "/work/proj/src/old.js"])
+  assert.equal(s.toolCalls, 4) // a read is activity too
 })
 
-test("a write over an existing file is edited but has no exact count; the total says so", () => {
-  const s = sum([assistant([write("src/a.js", "x\ny\n", false)])])
-  assert.equal(s.files.length, 1)
-  assert.equal(s.files[0].exact, false)
-  assert.equal(s.ins, 0)
-  assert.equal(s.approximate, true)
-})
-
-test("an edit with no recorded metadata still counts as an edited file", () => {
+test("an edit with no recorded metadata still counts as an edit", () => {
   const s = sum([assistant([tool("edit", { path: "src/a.js", oldString: "a", newString: "b" }, { metadata: {} })])])
-  assert.deepEqual(s.files.map((f) => f.path), ["/work/proj/src/a.js"])
-  assert.equal(s.approximate, true)
+  assert.deepEqual([...s.nonKnowledgeEdits], ["/work/proj/src/a.js"])
 })
 
 test("a failed call and a call that is still running edit nothing; other tools are ignored", () => {
   const s = sum([assistant([tool("write", { path: "a.js", content: "x" }, { status: "error" }), tool("edit", { path: "b.js" }, { status: "running" }), tool("shell", { command: "ls" })])])
-  assert.equal(s.files.length, 0)
+  assert.equal(s.nonKnowledgeEdits.size, 0)
   assert.equal(s.toolCalls, 0)
 })
 
@@ -76,7 +60,6 @@ test("knowledge reads and edits are counted only inside knowledge/, with a separ
   assert.deepEqual([...s.readFiles].sort(), ["/work/proj/knowledge/_basic.md", "/work/proj/knowledge/status.md"])
   assert.deepEqual([...s.knowledgeEdited], ["/work/proj/knowledge/status.md"])
   assert.equal(s.nonKnowledgeEdits.size, 2)
-  assert.equal(s.files.length, 3) // edited files are counted in every folder
   assert.equal(isInside(KDIR, "/work/proj/knowledge-old/x.md"), false)
   assert.equal(isInside(KDIR, "/work/proj/knowledge/x.md"), true)
 })
@@ -86,7 +69,7 @@ test("with no knowledge folder, nothing is attributed to knowledge", () => {
   assert.equal(s.readFiles.size, 0)
   assert.equal(s.knowledgeEdited.size, 0)
   assert.equal(s.dirty.size, 0)
-  assert.equal(s.files.length, 1)
+  assert.equal(s.nonKnowledgeEdits.size, 1)
 })
 
 test("reflect is detected from a typed command, the skill tool, and a stored skill message; a namespace is ignored", () => {

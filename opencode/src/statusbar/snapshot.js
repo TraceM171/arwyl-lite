@@ -29,7 +29,7 @@ export function clearCaches() {
 /**
  * @typedef {{path: string, status: import("./git.js").GitStatus}} RepoState
  * @typedef {{dir: string, total: number, repo?: RepoState, readFiles: string[], editedFiles: string[], dirty: ReadonlySet<string>, reflect?: string, curate: boolean}} KnowledgeState
- * @typedef {{directory: string, repos: Array<RepoState & {label: string}>, edited: {files: ReturnType<typeof summarize>["files"], ins: number, del: number, approximate: boolean}, knowledge?: KnowledgeState}} Snapshot
+ * @typedef {{directory: string, repos: Array<RepoState & {label: string}>, knowledge?: KnowledgeState}} Snapshot
  */
 
 /**
@@ -58,17 +58,15 @@ export async function computeSnapshot({ directory, messages, sessionCreated, now
   const repos = otherPaths.map((path, i) => ({ path, status: statuses[i], label: path === directory ? "" : relative(directory, path) + "/ " }))
   const knowledgeRepo = knowledgeRepoPath ? { path: knowledgeRepoPath, status: knowledgeStatus } : undefined
 
-  const summary = summarize(scanSession(messages, directory), hasKnowledge ? knowledgeDir : undefined)
-  const edited = { files: summary.files, ins: summary.ins, del: summary.del, approximate: summary.approximate }
-  if (!hasKnowledge) return { directory, repos, edited }
+  if (!hasKnowledge) return { directory, repos }
 
+  const summary = summarize(scanSession(messages, directory), knowledgeDir)
   const total = memo(fileCounts, knowledgeDir, FILE_COUNT_TTL_MS, now, () => countFiles(knowledgeDir))
   const durationMin = sessionCreated === undefined ? 0 : (now - sessionCreated) / 60_000
   const drift = await curateDrift(knowledgeDir, total)
   return {
     directory,
     repos,
-    edited,
     knowledge: {
       dir: knowledgeDir,
       total,

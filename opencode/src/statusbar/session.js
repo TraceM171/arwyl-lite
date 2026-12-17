@@ -5,8 +5,7 @@
 //   - an assistant message holds its tool calls inline in `content[]` as
 //     `{type: "tool", name, state: {status, input, content, metadata}}` — the field is `name`, not `tool`;
 //   - the file tools are `read` / `write` / `edit`, their file argument is `input.path` (project-relative or
-//     absolute), `skill` takes `{id}`; an `edit` result carries `metadata.files[] = {file, patch, additions, deletions}`;
-//     a `write` result's text starts "Created file successfully" for a new file.
+//     absolute), `skill` takes `{id}`; an `edit` result names its files in `metadata.files[].file`.
 // Nothing here asks the model or the server for anything; it only reads.
 import { resolve, sep } from "node:path"
 
@@ -37,38 +36,17 @@ export function invokesSkill(message, name) {
   )
 }
 
-const lineCount = (text) => (text === "" ? 0 : text.split("\n").length - (text.endsWith("\n") ? 1 : 0))
-const resultText = (state) =>
-  Array.isArray(state?.content) ? state.content.map((c) => (typeof c?.text === "string" ? c.text : "")).join("\n") : ""
-
-/**
- * The file touches one completed tool call made. `ins`/`del` are only set when the call itself says so: an `edit`
- * records its own per-file counts, a `write` of a new file is all insertions, an overwrite has no known baseline
- * (the count is left out rather than guessed).
- */
+/** The files one completed tool call touched. */
 function touchesOf(part, directory) {
   const state = part.state
   const input = state?.input
   if (part.type !== "tool" || state?.status !== "completed") return []
-  if (part.name === "read") {
-    return typeof input?.path === "string" ? [{ tool: "read", path: resolve(directory, input.path) }] : []
-  }
-  if (part.name === "write" && typeof input?.path === "string") {
-    const created = /^Created file/.test(resultText(state))
-    const known = created && typeof input.content === "string"
-    return [{ tool: "write", path: resolve(directory, input.path), ...(known ? { ins: lineCount(input.content), del: 0 } : {}) }]
-  }
+  const touch = (tool, path) => ({ tool, path: resolve(directory, path) })
+  if (part.name === "read" || part.name === "write") return typeof input?.path === "string" ? [touch(part.name, input.path)] : []
   if (part.name === "edit") {
     const files = Array.isArray(state.metadata?.files) ? state.metadata.files.filter((f) => typeof f?.file === "string") : []
-    if (files.length > 0) {
-      return files.map((f) => ({
-        tool: "edit",
-        path: resolve(directory, f.file),
-        ...(typeof f.additions === "number" && typeof f.deletions === "number" ? { ins: f.additions, del: f.deletions } : {}),
-        ...(typeof f.patch === "string" ? { patch: f.patch } : {}),
-      }))
-    }
-    return typeof input?.path === "string" ? [{ tool: "edit", path: resolve(directory, input.path) }] : []
+    if (files.length > 0) return files.map((f) => touch("edit", f.file))
+    return typeof input?.path === "string" ? [touch("edit", input.path)] : []
   }
   return []
 }
@@ -126,55 +104,27 @@ export function scanSession(messages, directory) {
 }
 
 /**
- * The status bar's view of a scan: every file this session edited (all folders), plus — only when `knowledgeDir` is
- * given — the knowledge reads and edits and which of those edits are still dirty (made after the last reflect, outside
- * a curate window).
+ * The status bar's view of a scan: with `knowledgeDir`, the knowledge reads and edits and which of those edits are
+ * still dirty (made after the last reflect, outside a curate window); and the edits outside it, which `reflect?` counts.
  * @param {ReturnType<typeof scanSession>} scan
  * @param {string} [knowledgeDir] absolute path, or undefined where the folder has no `knowledge/`
  */
 export function summarize(scan, knowledgeDir) {
-  /** @type {Map<string, {path: string, ins: number, del: number, exact: boolean, patches: string[], last: number}>} */
-  const edited = new Map()
   const readFiles = new Set()
   const knowledgeEdited = new Set()
   const dirty = new Set()
   const nonKnowledgeEdits = new Set()
-  scan.touches.forEach((t, order) => {
+  for (const t of scan.touches) {
     const inKnowledge = knowledgeDir !== undefined && isInside(knowledgeDir, t.path)
     if (t.tool === "read") {
       if (inKnowledge) readFiles.add(t.path)
-      return
-    }
-    const entry = edited.get(t.path) ?? { path: t.path, ins: 0, del: 0, exact: true, patches: [], last: -1 }
-    if (typeof t.ins === "number") {
-      entry.ins += t.ins
-      entry.del += t.del
-    } else entry.exact = false
-    if (t.patch) entry.patches.push(t.patch)
-    entry.last = order // the position among all touches, so two edits in one message still order by recency
-    edited.set(t.path, entry)
-    if (inKnowledge) {
+    } else if (inKnowledge) {
       knowledgeEdited.add(t.path)
       const inCurate = scan.curateWindows.some(([s, e]) => s <= t.idx && t.idx <= e)
       if (t.idx > scan.reflectBoundary && !inCurate) dirty.add(t.path)
     } else nonKnowledgeEdits.add(t.path)
-  })
-  const files = [...edited.values()].sort((a, b) => b.last - a.last) // most recently edited first
-  const ins = files.reduce((n, f) => n + f.ins, 0)
-  const del = files.reduce((n, f) => n + f.del, 0)
-  return {
-    files,
-    ins,
-    del,
-    /** Some edited file has no exact line count (an overwrite, an edit with no recorded counts). */
-    approximate: files.some((f) => !f.exact),
-    readFiles,
-    knowledgeEdited,
-    dirty,
-    nonKnowledgeEdits,
-    toolCalls: scan.toolCalls,
-    reflected: scan.reflected,
   }
+  return { readFiles, knowledgeEdited, dirty, nonKnowledgeEdits, toolCalls: scan.toolCalls, reflected: scan.reflected }
 }
 
 // --- the reflect? / curate? nudges (thresholds are statusline.py's) ---------------------------------------------

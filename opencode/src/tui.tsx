@@ -1,9 +1,9 @@
 /** @jsxImportSource @opentui/solid */
 // arwyl-lite's TUI half: one status block at the bottom of the right panel (`sidebar.footer`), shown in every folder.
 //
-// It draws the 1.x bar's rows (statusline.tui.tsx, in git history on main), top to bottom:
-//   every folder:        `session +A-D`, then one row per git repo under the folder (branch, ahead/behind, changes;
-//                        click for the changed files and diffs)
+// It draws the 1.x bar's rows (statusline.tui.tsx, in git history on main) but its `session +A-D` one, top to bottom:
+//   every folder:        one row per git repo under the folder (branch, ahead/behind, changes; click for the changed
+//                        files and diffs)
 //   only with knowledge/: a blank row, the knowledge repo when it is a repo of its own, the read/edited counts
 //                        `4 (100%) · 3 (75%)`, and the reflect? / curate? nudges
 // No model, context or cost: opencode's own footer shows the context figure and its message labels show the model.

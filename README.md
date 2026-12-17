@@ -86,10 +86,9 @@ read yourself (`mkdir -p knowledge/.local && touch knowledge/_basic.md knowledge
 
 The **TUI half** is a status bar at the bottom of the right panel (`sidebar.footer`, just above opencode's own
 directory line), shown in **every** folder — it only reads, so it cannot change a request. It draws the same rows as
-the 1.x bar, like Claude Code's status line. In any folder: `session +A-D` (the lines this session's edits added and
-removed), then one row per git repo up to three levels under the folder, each with branch, ahead/behind and +/-
-(click a repo for its changed files and diffs, the session row for the files this session edited); a directory
-holding a `.statusline-ignore` file is skipped. Only in a folder with `knowledge/`: a blank row, a git row of its
+the 1.x bar, like Claude Code's status line, without the `session +A-D` row. In any folder: one row per git repo up
+to three levels under the folder, each with branch, ahead/behind and +/- (click a repo for its changed files and
+diffs); a directory holding a `.statusline-ignore` file is skipped. Only in a folder with `knowledge/`: a blank row, a git row of its
 own when `knowledge/` is a repo (also inside a project repo), the read/edited counts `4 (100%) · 3 (75%)`, and the
 `reflect?` / `curate?` nudges. It shows no model, context or cost: opencode's own footer shows the context figure and
 its message labels the model. It needs a sidebar, so it is hidden in narrow terminals and in subagent sessions

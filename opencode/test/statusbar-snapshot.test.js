@@ -34,14 +34,12 @@ const part = (name, input, text = "ok", metadata = {}) => ({ type: "tool", id: "
 const assistant = (...parts) => ({ id: "a", type: "assistant", time: { created: 1 }, content: parts, tokens: { input: 1, output: 1, reasoning: 0, cache: { read: 0, write: 0 } } })
 const edit = (path, additions, deletions) => part("edit", { path }, "Edit applied", { files: [{ file: path, patch: "@@", additions, deletions }] })
 
-test("a folder with no knowledge/ and no repo: edited files only, no knowledge part", async () => {
+test("a folder with no knowledge/ and no repo: nothing to show", async () => {
   const dir = project({ "README.md": "x" })
   const snap = await computeSnapshot({ directory: dir, messages: [assistant(edit("README.md", 2, 1), part("read", { path: "knowledge/_basic.md" }))] })
   assert.deepEqual(snap.repos, [])
   assert.equal("knowledge" in snap, false)
-  assert.deepEqual(snap.edited.files.map((f) => f.path), [join(dir, "README.md")])
-  assert.equal(snap.edited.ins, 2)
-  assert.equal(snap.edited.del, 1)
+  assert.deepEqual(Object.keys(snap).sort(), ["directory", "repos"])
 })
 
 test("a repo is listed in every folder, with its branch and changes", async () => {
@@ -76,7 +74,6 @@ test("with knowledge/, the knowledge part appears: counts, files, nudges", async
   assert.equal(k.dirty.size, 3)
   assert.equal(k.reflect, "dirtiness")
   assert.equal(k.curate, false) // 2 files, no marker: under the 15-file trigger
-  assert.equal(snap.edited.files.length, 4) // edited files include the non-knowledge one
 })
 
 test("knowledge/ appearing later shows at the next refresh; nothing about it was cached", async () => {
