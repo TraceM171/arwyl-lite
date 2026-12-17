@@ -11,7 +11,8 @@
 `arwyl-extras/opencode/package.json` `0.1.1`.
 
 This machine's plugin cache holds `arwyl-lite` `0.1.27` and `arwyl-extras` `0.3.5` (cache directories
-dated 2026-09-09). A cached directory proves a fetch, not exercised behaviour: `arwyl-lite` `0.1.18`–`0.1.28`
+dated 2026-09-09), and its marketplace checkout is still at `866befd` (2026-09-08): it has not refreshed
+since, so `0.1.28` and `0.3.6` have not reached this machine's installs. A cached directory proves a fetch, not exercised behaviour: `arwyl-lite` `0.1.18`–`0.1.28`
 are unverified via the cache path on this machine, only behavioural (the dev-symlink path runs the working
 copy directly regardless, see `conventions/incident-2026-09-02-statusline-unborn-branch-knowledge-repo.md`'s
 Deliberation). `arwyl-extras` changes through `0.2.2` were verified by running the working-copy scripts
