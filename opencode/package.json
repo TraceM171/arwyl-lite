@@ -1,6 +1,6 @@
 {
   "name": "arwyl-lite-opencode",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "description": "Arwyl Lite for opencode 2.x: the knowledge-tree contract added to every request, the reflect / curate / knowledge-org skills, and a status-budget note — all from the plugin, nothing written into the project, inert where there is no knowledge/ folder. See knowledge/opencode-port/decision-package-install.md.",

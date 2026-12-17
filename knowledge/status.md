@@ -4,10 +4,10 @@
 
 ## Current version
 
-`arwyl-lite` `0.1.28` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.6`
+`arwyl-lite` `0.1.29` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.6`
 (`arwyl-extras/.claude-plugin/plugin.json`). Both from marketplace `arwyl-lite-marketplace` → GitHub
 `TraceM171/arwyl-lite`, two `source` entries in one `.claude-plugin/marketplace.json`. The OpenCode 2.x packages:
-`opencode/package.json` `0.2.0`,
+`opencode/package.json` `0.2.1`,
 `arwyl-extras/opencode/package.json` `0.1.1`.
 
 This machine's plugin cache holds `arwyl-lite` `0.1.28` and `arwyl-extras` `0.3.6`, fetched by a manual
@@ -25,7 +25,7 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Recent changes
 
-- **2026-12-17** — Both status bars dropped the 1.x `session +A-D` segment (owner: the repo segments already show it). Landed on `main` by the agent-harness session: not pushed, versions not bumped. `opencode-port/decision-opencode-statusline-design.md`.
+- **2026-12-17** — Both status bars dropped the 1.x `session +A-D` segment (owner: the repo segments already show it). `arwyl-lite` `0.1.29`, the OpenCode package `0.2.1`; pushed. `opencode-port/decision-opencode-statusline-design.md`.
 - **2026-12-17** — `arwyl-extras` `0.3.6`: the shipped `thorough` skill cited moved knowledge files, one under a project-named filename; it now cites `arwyl-lite`'s tree by current name. README, `field-study`, pre-commit and OpenCode comments repointed. `decision-versioning.md`.
 - **2026-12-17** — curate: `knowledge/` grouped into three domains (`conventions/`, `extras/`, `opencode-port/`); project names replaced by generic labels across the shared tree, frozen records included (owner's rule). `_basic.md`.
 - **2026-12-17** — Scanned the owner's projects folder for 1.x opencode leftovers (manifest, copied `AGENTS.md`, `.opencode/skills`, `scripts`): none, nothing deleted; the agent-harness consumer's `.opencode/skills` are its own tracked files. `opencode-port/decision-package-install.md`.
@@ -172,7 +172,6 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Open
 
-- The `session +A-D` removal (`9a859c5`, `0af43bd`) is on `main` unpushed and with no version bump: `decision-versioning.md`.
 - Marketplace auto-update: this machine's checkout sat at 2026-09-08 through three months of pushes until a
   manual `/plugin marketplace update` — check its `/plugin` auto-update toggle against `decision-versioning.md`.
 - Re-verify `secret-capture` from the actual plugin cache path — `0.3.6` is now cached on this machine, but
