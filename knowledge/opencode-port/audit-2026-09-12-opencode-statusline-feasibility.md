@@ -1,7 +1,7 @@
 # OpenCode statusline feasibility — feature-by-feature study
 
 > **Redacted 2026-12-17.** Project names replaced with the shared tree's generic labels (the owner's rule: no
-> project is named here) and links to renamed files updated. No claim, date, finding or conclusion changed. The
+> project is named here), a home-directory path shortened to `~`, and links to renamed files updated. No claim, date, finding or conclusion changed. The
 > original wording remains in git history.
 
 Picks up the handoff item `phases.md`'s "Not planned" flagged for revisit: `claude_code/statusline.py`
@@ -25,7 +25,7 @@ surface at all.
 - Cross-referenced each against `opencode-plugin-api.md`'s documented hooks, `TuiPluginApi` members,
   data shapes, and known sharp edges.
 - Ran a small set of **safe, non-interactive** local checks against the pinned `opencode` 1.17.8 binary
-  (`/home/trace/.opencode/bin/opencode`, matches the version the reference doc describes) to settle two
+  (`~/.opencode/bin/opencode`, matches the version the reference doc describes) to settle two
   claims the doc doesn't cover: whether a rate-limit-window concept exists anywhere in OpenCode, and
   whether "reasoning effort" is a real concept.
 - **Deliberately did not launch the interactive TUI.** Reading it live (to see native footer/chrome, or

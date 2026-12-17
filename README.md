@@ -199,7 +199,7 @@ Then in `~/.claude/settings.json` (either way):
 ```json
 "statusLine": {
   "type": "command",
-  "command": "python3 /home/trace/.claude/statusline.py",
+  "command": "python3 ~/.claude/statusline.py",
   "refreshInterval": 10
 }
 ```

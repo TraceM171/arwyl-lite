@@ -89,7 +89,7 @@ Produce a findings report, ranked by **confidence × breadth** (how many consume
 
 Do **not** auto-apply changes to this repo. Surface findings and proposals; the maintainer decides what earns a rule, often after a confirming test. If a finding warrants a change, suggest capturing the study itself as a dated `audit-*.md` here and the resulting choice as a `decision-*.md` — the same audit + decision pairing this skill's own worked example used.
 
-**Never name the consumer in anything written to this repo** — the shared `knowledge/` tree, commit messages, skill text — since all of it is published. Use its generic label ("the mobile-app consumer"); the label-to-name map is in `knowledge/.local/_basic.md`, and a new consumer gets a new label there.
+**Never name the consumer in anything written to this repo** — the shared `knowledge/` tree, commit messages, skill text — since all of it is published. Use its generic label ("the mobile-app consumer"); the label-to-name map is in `knowledge/.local/_basic.md`, and a new consumer gets a new label there. Strip personal details from anything quoted out of a transcript too — a time zone in a limit message, a home-directory path, an email.
 
 ## Boundaries
 

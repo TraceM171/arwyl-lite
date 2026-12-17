@@ -1,7 +1,8 @@
 # Incident — first real `deep` dispatch burned a near-full 5-hour session window (2026-09-01)
 
 > **Redacted 2026-12-17.** Project names replaced with the shared tree's generic labels (the owner's rule: no
-> project is named here) and links to renamed files updated. No claim, date, finding or conclusion changed. The
+> project is named here), the owner's time zone removed from the quoted limit message, and links to renamed files
+> updated. No claim, date, finding or conclusion changed. The
 > original wording remains in git history.
 
 Frozen record of the `thorough` skill's `deep` level running for real, for the first time, through an
@@ -16,7 +17,7 @@ The owner ran `thorough` at `deep` on a research task (5 named branches, each wi
 sub-questions requiring the "2+ corroborating sources or 1 authoritative one" bar from `SKILL.md`), on an
 account with almost the full 5-hour usage window unused. Mid-run, the session hit its hard usage limit
 outright — the transcript's own text reads `You've hit your session limit · resets 10:30pm
-(Europe/Madrid)`, repeated across several follow-up turns.
+(<time zone>)`, repeated across several follow-up turns.
 
 ## Measured facts (from the session's own transcripts and subagent logs)
 
@@ -46,7 +47,7 @@ outright — the transcript's own text reads `You've hit your session limit · r
 
 Checked what each of the 5 subagents actually returned at the cutoff, and what the orchestrator actually
 received. All 5 subagent transcripts end with the identical 62-character string as their final message —
-`You've hit your session limit · resets 10:30pm (Europe/Madrid)` — the harness terminating every in-flight
+`You've hit your session limit · resets 10:30pm (<time zone>)` — the harness terminating every in-flight
 generation the instant the account-wide limit was hit (shared across the account, so it kills the
 orchestrator and all concurrent subagents at once, not just whichever happened to be mid-turn). None of
 the 5 branches reached synthesis. Because `Agent` dispatches are async in this harness, the tool result the
