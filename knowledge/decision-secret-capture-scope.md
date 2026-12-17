@@ -1,6 +1,7 @@
 # `secret-capture`'s scope: what shipped, what didn't (yet)
 
-**Status:** ACTIVE since 2026-07-31
+**Status:** ACTIVE since 2026-07-31 (reaffirmed 2026-12-17: the OpenCode `sweep-secrets` backstop and the
+macOS/Windows dialog paths stay out of scope — the owner's call, while the single-agent setup is in daily use)
 **Decision:** Ship `secret-capture` (`arwyl-extras/skills/secret-capture/`) as a skill + Bash script,
 capture and cleanup only — no exposure-warning guard hook, no MCP-tool interface, and in the OpenCode port
 no `sweep-secrets` backstop. Each omission is a deliberate scope limit, not unfinished work, revisited only

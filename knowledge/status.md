@@ -1,13 +1,13 @@
 # Status — Current State
 
-**As of 2026-12-16.**
+**As of 2026-12-17.**
 
 ## Current version
 
 `arwyl-lite` `0.1.27` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.5`
 (`arwyl-extras/.claude-plugin/plugin.json`). Both from marketplace `arwyl-lite-marketplace` → GitHub
 `TraceM171/arwyl-lite`, two `source` entries in one `.claude-plugin/marketplace.json`. The OpenCode 2.x packages (landed
-on `main` from branch `opencode-2x`, 2026-12-16, three commits; not pushed): `opencode/package.json` `0.2.0`,
+on `main` from branch `opencode-2x`, 2026-12-16, three commits; pushed 2026-12-17): `opencode/package.json` `0.2.0`,
 `arwyl-extras/opencode/package.json` `0.1.1`.
 
 This machine's plugin cache holds `arwyl-lite` `0.1.27` and `arwyl-extras` `0.3.5` (cache directories
@@ -23,8 +23,9 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Recent changes
 
-- **2026-12-16** — OpenCode `secret-capture` dialogs say "the agent" instead of naming Claude, since opencode can run any model; the Claude Code script is unchanged. `0.1.1`, landed on `main`, not pushed. `decision-secret-capture-scope.md`.
-- **2026-12-16** — OpenCode 2.x work landed on `main` from `opencode-2x` (owner's approval; three commits, not pushed). The 1.x-format status bar is seen in the real 2.5 TUI; the session total keeps its ` ~` (owner's call). `decision-opencode-statusline-design.md`.
+- **2026-12-17** — OpenCode setup frozen for daily use; both packages load by local path. Reflect done; `main` (the 2.x packages, the status bar, the dialog fix) pushed to `origin`. Still unseen: a real reflect or curate clearing its nudge. `decision-package-install.md`.
+- **2026-12-16** — OpenCode `secret-capture` dialogs say "the agent" instead of naming Claude, since opencode can run any model; the Claude Code script is unchanged. `0.1.1`, landed on `main`. `decision-secret-capture-scope.md`.
+- **2026-12-16** — OpenCode 2.x work landed on `main` from `opencode-2x` (owner's approval; three commits). The 1.x-format status bar is seen in the real 2.5 TUI; the session total keeps its ` ~` (owner's call). `decision-opencode-statusline-design.md`.
 - **2026-12-16** — Status bar put back to the 1.x rows after the owner's setup run: `session +A-D`, repos, then (with `knowledge/`) blank row, knowledge repo, `4 (100%) · 3 (75%)`, nudges; no model, context or file list. Bottom of the panel. `decision-opencode-statusline-design.md`.
 - **2026-12-16** — Status bar moved to the bottom of the right panel (`sidebar.footer`) and a model row added (display name, never the raw id), after the owner's setup run. Tests, tsc, headless render pass; real-TUI re-capture pending. `decision-opencode-statusline-design.md`.
 - **2026-12-16** — Real 2.5 TUI check of the status bar: context matches the footer, dialogs and `reflect?` clearing work. Fixed the over-wide knowledge row and the hidden nested knowledge repo; `secret-capture` passes `timeout: 200000`. `audit-2026-12-16-opencode-2x-statusbar-real-tui-check.md`.
@@ -171,10 +172,14 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
   unrun, no session-limit figure in the cost warning — full list in `decision-thorough-skill.md`'s
   "Consequences accepted".
 - `secret-capture`'s macOS (`osascript`) and Windows dialog paths are unverified — only the Linux
-  X11/Wayland `zenity` path has a real end-to-end test. Confirm or fix when either platform is next used.
-- OpenCode 2.x packages (on `main`, not pushed): the status bar's final 1.x-format layout was captured in the real 2.5
-  TUI (`decision-opencode-statusline-design.md`). The owner's opencode-level check of the server half is pending, and no
-  `sweep-secrets` backstop exists yet. `audit-2026-12-15-opencode-2x-port-review.md`, `decision-secret-capture-scope.md`.
+  X11/Wayland `zenity` path has a real end-to-end test. Not a concern for now (owner, 2026-12-17);
+  `decision-secret-capture-scope.md`.
+- OpenCode 2.x packages (on `main`, pushed; in daily use from 2026-12-17): seen on the real 2.5.1 install, per the
+  AI-setup session — skills offered once and none in a folder without `knowledge/`, the `curate?` row, the `0.1.1`
+  dialog text. Still unseen: the contract after a compaction, and a real `reflect`/`curate` clearing its nudge. The
+  `sweep-secrets` backstop is out of scope (owner's call). `audit-2026-12-15-opencode-2x-port-review.md`.
+- `claude_code/statusline.py` (`.statusline-ignore`, `742f32b`) is on `main` and pushed, but `arwyl-lite` is still
+  `0.1.27`, so no Claude Code install gets it until a bump to `0.1.28` — the owner's call. `decision-versioning.md`.
 - `secret-capture` is categorically blocked by Claude Code's auto-mode classifier; confirmed working
   under manual mode. Auto-mode-with-allowlist specifically is untested, not known to fail.
   `incident-2026-07-31-secret-capture-auto-mode-block.md`.

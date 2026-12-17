@@ -86,8 +86,8 @@ the plugin; nothing is copied into a project and nothing is written there** — 
 - The TUI half is a TSX file the host loads from the package path; it needs no install because the host provides
   `solid-js`, `@opentui/solid` and `@opencode/plugin`. Its `.js` logic is tested under Node, the component by a
   headless render (`npm run test:tui`) outside `npm test`.
-- Nothing here has run on a real opencode host yet — the audits' "Not tested" sections list what the owner's
-  opencode-level check and TUI capture must confirm; `status.md` Open points at them.
+- What has been seen on a real opencode host, and what is still unseen, is tracked in `status.md` Open; the audits'
+  "Not tested" sections list the original gaps.
 
 ## Deliberation
 
