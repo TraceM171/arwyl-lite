@@ -1,4 +1,8 @@
-# Audit — field study of a second consumer, TheScriv (2026-08-29)
+# Audit — field study of a second consumer, a mobile app (2026-08-29)
+
+> **Redacted 2026-12-17.** Project names replaced with the shared tree's generic labels (the owner's rule: no
+> project is named here) and links to renamed files updated. No claim, date, finding or conclusion changed. The
+> original wording remains in git history.
 
 Frozen record of a read-only field study run against a second real consumer on 2026-08-29, via the
 `field-study` skill. The first field study (`audit-2026-07-29-field-study-curate.md`) was of the
@@ -96,9 +100,9 @@ record is exempt.
 ## Finding 3 (suspected, not shipped as a rule) — mandatory-read closure vs finite guaranteed-read space
 
 `AGENTS.md`'s transitive rule grows the mandatory set without bound; `KNOWLEDGE_ORG.md`'s "Place for
-retrieval" says keep the mandatory files short. Nothing reconciled them. TheScriv's per-session
+retrieval" says keep the mandatory files short. Nothing reconciled them. This consumer's per-session
 mandatory set ≈ 664 lines (`_basic.md` 99 → `.local/_basic.md` 31 → `.local/collab.md` 207 →
-`workflow.md` 137 → `status.md` 190). sanctum's `.local/collab.md` is 245 lines and likewise
+`workflow.md` 137 → `status.md` 190). The field-test consumer's `.local/collab.md` is 245 lines and likewise
 transitively mandatory and likewise accreted portable / audit-kind content — **N=2 on the shape**.
 
 **No observed failure** — no transcript showed an agent skipping a mandatory file or acting on a
@@ -124,9 +128,9 @@ kind hosts (debug-marker convention, comment policy, pre-commit gate, mandatory 
 ordering, mail-safety, plus shared decisions-with-rejected-alternatives). It is *not* duplication
 with `.local/collab.md` — the split (project conventions vs owner interaction prefs) is clean.
 
-**sanctum resolves the same need via a domain file** (`operations/verification-discipline.md`, marked
-always-read) and has no top-level conventions file — so this is **N=1**, and sanctum's answer
-(domain-hosted) is plausibly the general one; TheScriv differs because a code project has no
+**The field-test consumer resolves the same need via a domain file** (`operations/verification-discipline.md`, marked
+always-read) and has no top-level conventions file — so this is **N=1**, and its answer
+(domain-hosted) is plausibly the general one; this consumer differs because a code project has no
 operations-shaped domain.
 
 **Disposition (`0.1.25`):** a bullet added to `KNOWLEDGE_ORG.md`'s "Cross-cutting knowledge that has
@@ -138,7 +142,7 @@ general rule, or does a code project genuinely need a top-level slot? Wants a th
 ## What's working — confirmed at N=2
 
 - **The status-budget mechanism (`decision-mechanism-over-prose.md`) holds in a second consumer, via
-  the plugin path.** The `PostToolUse` hook fired in exactly two TheScriv sessions (2026-08-25,
+  the plugin path.** The `PostToolUse` hook fired in exactly two of this consumer's sessions (2026-08-25,
   2026-08-28), each flagging one entry marginally over (302, 301 chars); the agent trimmed both
   same-session. The 2026-07-29 Finding-1 pattern — a `reflect` pass trimming over-budget entries
   written by the immediately preceding commit — **did not recur**: 0 of 5 (vs 7 of 7). Current

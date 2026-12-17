@@ -1,5 +1,9 @@
 # Audit — live experiments behind the `thorough` `0.3.3` resume/speed redesign (2026-09-01)
 
+> **Redacted 2026-12-17.** Project names replaced with the shared tree's generic labels (the owner's rule: no
+> project is named here) and links to renamed files updated. No claim, date, finding or conclusion changed. The
+> original wording remains in git history.
+
 Frozen record of same-day follow-up work after `0.3.2` (sequential-only `deep`/`max` dispatch, shipped in
 response to `incident-2026-09-01-thorough-deep-session-limit.md`). The owner proposed a fuller design —
 a speed lever plus a dispatch manifest plus cross-session resume — and asked for it to be checked against
@@ -54,7 +58,7 @@ the resume — it worked cleanly despite the identity mismatch. Test session cle
 
 **Caveats on Finding 5, carried forward honestly:** one test, one small, cleanly-completed, single-turn
 transcript. Not verified: behavior at the scale of a real `investigator` branch transcript (megabytes,
-many tool calls — one gym branch was 4MB); behavior against a transcript cut off specifically by a
+many tool calls — one research-consumer branch was 4MB); behavior against a transcript cut off specifically by a
 usage-limit hit rather than ending cleanly, since deliberately draining an account's limit to test this
 was judged not worth the cost. `decision-thorough-skill.md` and `thorough/SKILL.md` both flag cross-session
 resume as best-effort with a fresh-dispatch fallback, not a guaranteed mechanism, on this basis.
@@ -68,7 +72,7 @@ across installs).
 purpose, but doesn't solve the cross-session case.** `/docs/en/workflows`: a JS-scripted orchestration
 layer (`agent()`/`pipeline()`/`parallel()`) with its own journaling and resume, native concurrency
 control, per-agent cost visibility, and a large-run cost warning (>25 agents or >1.5M projected tokens) —
-exactly the visibility whose absence made the gym incident's cost invisible until the limit hit. Its own
+exactly the visibility whose absence made the first `deep` incident's cost invisible until the limit hit. Its own
 resume is documented as same-session only: "a session you start fresh has nothing to replay and starts
 the workflow over." This settles, in the negative, whether the native feature already does what Finding 5
 does by hand — it doesn't, which is why Finding 5's custom mechanism was worth building. Not adopted this

@@ -1,9 +1,13 @@
-# Audit — field study of a fourth consumer, AI-setup (2026-09-02)
+# Audit — field study of a fourth consumer, an agent-harness project (2026-09-02)
+
+> **Redacted 2026-12-17.** Project names replaced with the shared tree's generic labels (the owner's rule: no
+> project is named here) and links to renamed files updated. No claim, date, finding or conclusion changed. The
+> original wording remains in git history.
 
 Frozen record of a read-only field study, via the `field-study` skill, focused specifically on
-`thorough`'s `deep` level in real use — not a whole-tree health pass. The consumer, `AI-setup`, is
-unrelated to sanctum (the field-test consumer), TheScriv (mobile app), or the gym-tracking project
-behind `incident-2026-09-01-thorough-deep-session-limit.md` / `audit-2026-09-01-thorough-gym-live-run.md`:
+`thorough`'s `deep` level in real use — not a whole-tree health pass. This consumer (the agent-harness consumer) is
+unrelated to the field-test consumer, the mobile-app consumer, or the research consumer
+behind `incident-2026-09-01-thorough-deep-session-limit.md` / `audit-2026-09-01-thorough-second-deep-run.md`:
 a brand-new (2026-09-01), no-git, single-owner project designing an AI coding-agent architecture.
 
 Living verdicts from this study: two fixes to `arwyl-extras/skills/thorough/SKILL.md` and
@@ -51,7 +55,7 @@ one correct (`finished`), one stale (`pending`) — for the life of the run.
 **Why this is a system gap, not a one-off:** the orchestrator naturally re-edits the line it already
 touched at dispatch (the bolded summary) and never re-visits the separate line it wrote once at
 enumeration and considered done — nothing in `SKILL.md` names these as the same field. Any consumer
-running `deep`/`max` on `0.3.4` would very likely reproduce it; it isn't AI-setup-specific.
+running `deep`/`max` on `0.3.4` would very likely reproduce it; it isn't specific to this consumer.
 
 **Hazard:** "Resuming an interrupted run" reads this exact manifest to decide what to re-dispatch. A
 branch reporting both `finished` and `pending` is a resume ambiguity by construction — this wasn't
@@ -69,11 +73,11 @@ correction below.
 **A wrong hypothesis, caught before shipping.** My first draft of this fix also collapsed away each
 branch's Scope and lettered sub-items at `finished`, reading step 1's "becomes a link... not the
 findings themselves" as license to delete the enumeration once a branch closes out. Checking
-`audit-2026-09-01-thorough-gym-live-run.md`'s own measurement (the 13–21KB `Edit`s it flagged were the
+`audit-2026-09-01-thorough-second-deep-run.md`'s own measurement (the 13–21KB `Edit`s it flagged were the
 orchestrator's *condensed re-write of each subagent's full findings* — the thing `0.3.4` already killed
 by moving findings to per-branch files) showed that reading was wrong: the rule is about keeping
 findings *text* out of the checklist, not about deleting the breadth artifact step 3 explicitly leads
-with ("what was covered, what turned up nothing"). The AI-setup checklist finished this run at 19.5KB
+with ("what was covered, what turned up nothing"). This consumer's checklist finished this run at 19.5KB
 with all scaffolding intact — bloat from the enumeration itself is not an observed problem. Fixed to
 preserve the scope/items; only the status line's shape changes.
 
@@ -105,7 +109,7 @@ harder mechanism.
 
 This is the first observed `deep` run to finish all 6 branches, reach step 3 (synthesize), and reach
 step 4 (persistence offered) without hitting a session/usage limit — both prior real dispatches
-(`incident-2026-09-01-thorough-deep-session-limit.md`, `audit-2026-09-01-thorough-gym-live-run.md`) hit
+(`incident-2026-09-01-thorough-deep-session-limit.md`, `audit-2026-09-01-thorough-second-deep-run.md`) hit
 one mid-run. Specifics that held:
 
 - **Pre-flight disclosure line, textbook.** Verbatim from the orchestrator's first text turn: *"Running

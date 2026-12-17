@@ -1,9 +1,13 @@
 # OpenCode statusline feasibility — feature-by-feature study
 
+> **Redacted 2026-12-17.** Project names replaced with the shared tree's generic labels (the owner's rule: no
+> project is named here) and links to renamed files updated. No claim, date, finding or conclusion changed. The
+> original wording remains in git history.
+
 Picks up the handoff item `phases.md`'s "Not planned" flagged for revisit: `claude_code/statusline.py`
 was excluded from the OpenCode port on a blanket "no statusline config field" finding
 (`decision-multi-tool-integration.md`). This is a study, not a build — no code shipped. Read
-`claude_code/statusline.py` in full and `../AI-setup/knowledge/plugin/opencode-plugin-api.md` in full
+`claude_code/statusline.py` in full and the agent-harness consumer's `knowledge/plugin/opencode-plugin-api.md` in full
 before trusting anything below; this file assumes both.
 
 ## What the blanket exclusion actually costs
@@ -52,7 +56,7 @@ regardless). This is an owner product call, not a technical blocker — flagging
 "confirmed." Treat the field name as unverified until re-checked live, not as settled fact carried
 forward from this file's own citation.
 
-This checked only `opencode-plugin-api.md` itself — `AI-setup` is a separate repo with its own knowledge
+This checked only `opencode-plugin-api.md` itself — the agent-harness consumer is a separate repo with its own knowledge
 tree, and other files there weren't searched, so "not found in the cited reference" is the accurate claim,
 not "unconfirmed anywhere."
 

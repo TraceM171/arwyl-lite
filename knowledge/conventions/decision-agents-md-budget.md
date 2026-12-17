@@ -3,14 +3,14 @@
 **Status:** ACTIVE since 2026-09-08 (reaffirmed 2026-09-12)
 **Decision:** `claude_code/AGENTS.md` stays under a fixed **9,000-character** budget — enforced at commit
 time by `.githooks/pre-commit`, warned on in-session by `hooks/session-start.py`, the constant kept in sync
-in both (`stack.md`). The budget does not move again: a new permanent rule gets its full text in
+in both (`../stack.md`). The budget does not move again: a new permanent rule gets its full text in
 `KNOWLEDGE_ORG.md` (not inlined, so no size pressure there) with at most a short pointer in `AGENTS.md`, or
 `AGENTS.md` gets trimmed to make room.
 
 ## Why (current reasoning)
 
 - `AGENTS.md` is inlined verbatim into every session's `SessionStart` hook context, which Claude Code
-  hard-caps at 10,000 characters with silent truncation past that (`stack.md`). With the ~150-character
+  hard-caps at 10,000 characters with silent truncation past that (`../stack.md`). With the ~150-character
   read-instruction line the hook appends, 9,000 leaves a worst case of ~9,150 — about 850 of margin.
 - It is a cap meant to be stayed under, not adjusted whenever something doesn't fit. Each earlier raise was
   deliberate and individually justified (see Deliberation); the last attempted one was reverted on exactly
@@ -26,7 +26,7 @@ in both (`stack.md`). The budget does not move again: a new permanent rule gets 
 
 ## Deliberation
 
-- `audit-2026-09-08-field-study-ai-setup-live-capture.md` — "A wrong instinct, caught before shipping": the
+- `audit-2026-09-08-field-study-live-capture.md` — "A wrong instinct, caught before shipping": the
   9,300 raise and its reversal.
 - Earlier raises, each recorded in `hooks/session-start.py`'s own comment: 8,000 → 8,500 in `0.1.14` (the
   Decision kind's reminder line), 8,500 → 8,800 in `0.1.15` (the "Place for retrieval" pointers,

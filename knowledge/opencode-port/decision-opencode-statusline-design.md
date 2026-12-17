@@ -1,10 +1,8 @@
 # OpenCode status bar: the 1.x bar's rows, at the bottom of the right panel, every folder, knowledge rows only where `knowledge/` is
 
-**Status:** ACTIVE since 2026-09-12 (1.x `sidebar_footer` port). Retired with the 1.x package and re-ported for
-opencode 2.x on 2026-12-15, at the owner's request after the first 2.x brief had left it out
-(`decision-package-install.md`). Revised 2026-12-16 after the owner's setup run: the 2.x port had drifted from the 1.x
-bar (a context row, a model row, an edited-files list, words in the counts row) and was put back to the 1.x format.
-The 1.x file is in git history: `opencode/plugins/statusline.tui.tsx`.
+**Status:** ACTIVE since 2026-09-12 (1.x `sidebar_footer` port). Re-ported for opencode 2.x on 2026-12-15 at the
+owner's request (`decision-package-install.md`); revised 2026-12-16, after the owner's setup run, back to the 1.x bar's
+rows (the rows it had drifted to: Rejected). The 1.x file is in git history: `opencode/plugins/statusline.tui.tsx`.
 **Decision:** The status bar is the `./tui` half of the `opencode/` package (`src/tui.tsx`, plugin id
 `arwyl-lite-tui`). It draws the **same rows as the 1.x bar, in the same format and colours**, and claims
 `sidebar.footer` by `prepend` — one claim, in one place only — so it stands at the bottom of the right panel as the
@@ -95,7 +93,7 @@ Top to bottom (`src/statusbar/format.js` holds the text of every row; muted = la
   component against a fake context (`audit-2026-12-16-opencode-2x-statusbar-port.md`), and, for the earlier layout, a
   real-TUI check of colours in a dark and a light terminal, the dialogs' content and `reflect?` clearing
   (`audit-2026-12-16-opencode-2x-statusbar-real-tui-check.md`). The final 1.x-format layout was then captured in the
-  real 2.5 TUI (the AI-setup session, in the lab), in a dark and a light terminal, in a folder with a repo and a
+  real 2.5 TUI (the agent-harness session, in the lab), in a dark and a light terminal, in a folder with a repo and a
   `knowledge/` and in a plain folder: the bar sits at the bottom of the panel, and the three dialogs (a repo row, the
   counts row, the `session` row) open with the right content. In a plain folder with no repo and no `knowledge/` it
   is one row, `session +0-0`. The headless render checks the exact rows, the blank row only with knowledge rows, the

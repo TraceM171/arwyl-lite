@@ -1,4 +1,8 @@
-# Audit — second real `deep` run (Gym project), write-token duplication measured, cross-account resume validated a simpler mechanism (2026-09-01)
+# Audit — second real `deep` run (the research consumer), write-token duplication measured, cross-account resume validated a simpler mechanism (2026-09-01)
+
+> **Redacted 2026-12-17.** Project names replaced with the shared tree's generic labels (the owner's rule: no
+> project is named here) and links to renamed files updated. No claim, date, finding or conclusion changed. The
+> original wording remains in git history.
 
 Frozen record of a `field-study` pass over a second real `thorough deep/slow` run, this time through the
 shipped `0.3.3` design (`decision-thorough-skill.md`). Consumer: the same project as

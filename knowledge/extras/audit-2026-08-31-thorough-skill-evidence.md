@@ -1,5 +1,9 @@
 # Audit — evidence review for a proposed thorough-task skill (2026-08-31)
 
+> **Redacted 2026-12-17.** Project names replaced with the shared tree's generic labels (the owner's rule: no
+> project is named here) and links to renamed files updated. No claim, date, finding or conclusion changed. The
+> original wording remains in git history.
+
 Frozen record of a review run at the owner's request, to check whether a proposed new plugin
 mechanism — a leveled skill for `arwyl-extras` that does a big task (research, planning, review, any
 domain) without missing anything, prompted by a recurring impression that a single agent under-delivers
@@ -33,13 +37,13 @@ methodology and pulled the settings list from the app's own config schema rather
 previous stage surfaced," contrasting itself against the earlier failure in its own working notes. No
 further per-app pass of the same shape was found to test a third occurrence.
 
-**One counter-instance, TheScriv project:** a single agent, given an explicit scope (a named commit
+**One counter-instance, the mobile-app consumer:** a single agent, given an explicit scope (a named commit
 range, 52 files) and explicit permission to take its time under a strict-reviewer framing, produced a
 cited gap list with no visible follow-up complaint in the rest of that transcript. A single
 well-briefed agent was not the bottleneck here.
 
-**Zero corroborating failures** elsewhere in the corpus — the remaining transcripts across sandbox,
-Llave, CV, and the rest of the field-test consumer's and TheScriv's own histories turned up no second
+**Zero corroborating failures** elsewhere in the corpus — the remaining transcripts across the owner's
+other projects, and the rest of the field-test consumer's and the mobile-app consumer's own histories turned up no second
 independent instance of either an unenumerated investigation or a shallow one.
 
 ## Verdict
@@ -61,5 +65,5 @@ labeled as a reasoned bet rather than a confirmed fix.
   transcripts (narrow, then widened after the first pass's N=1 result was judged too thin to act on
   without a second look).
 - References the field-test consumer's project only for the shape of the evidence, not by name — per
-  this tree's existing convention for that private project (`.local/_basic.md`). TheScriv is named
-  directly, consistent with `audit-2026-08-29-field-study-thescriv.md`.
+  this tree's existing convention for that private project (`.local/_basic.md`). The mobile-app consumer
+  gets a generic label too, as in `audit-2026-08-29-field-study-mobile-app.md`.

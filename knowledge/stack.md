@@ -4,7 +4,7 @@ Chosen approach for distributing and versioning Arwyl Lite, and how the moving p
 
 ## Taxonomy
 
-- **Six kinds of knowledge**: index / status / model / decision / audit / pattern (`claude_code/KNOWLEDGE_ORG.md`) — the core taxonomy the whole system is built around. Why six, and what was rejected: `decision-taxonomy-kinds.md`.
+- **Six kinds of knowledge**: index / status / model / decision / audit / pattern (`claude_code/KNOWLEDGE_ORG.md`) — the core taxonomy the whole system is built around. Why six, and what was rejected: `conventions/decision-taxonomy-kinds.md`.
 - **Per-X convention**: one file per instance (service, integration, consumer, etc.) for any collection that would otherwise become a mega-file.
 - **`phases.md` / `<domain>/plan.md`**: reserved names for a Status-kind file holding a multi-step, multi-session plan that has outgrown `status.md`'s Open section — the file exists only while such a plan is live, and the name is freed on completion. See `KNOWLEDGE_ORG.md`'s "Open entries are pointers, not plans".
 
@@ -12,7 +12,7 @@ Chosen approach for distributing and versioning Arwyl Lite, and how the moving p
 
 - **Channel**: GitHub marketplace `TraceM171/arwyl-lite`, plugin name `arwyl-lite`, marketplace name `arwyl-lite-marketplace`. Previously named `agents-knowledge` (renamed `cda2226`).
 - **Multi-tool intent, not multi-tool sharing**: `claude_code/` and `opencode/` — why real per-tool copies rather than one shared abstraction: `decision-multi-tool-integration.md`.
-- **OpenCode (2.x)**: two independent plugin packages, each loaded by path from an opencode `plugins` entry — `opencode/` (`arwyl-lite`: the contract as a system part, the `reflect`/`curate`/`knowledge-org` skills, the status-budget note — acting only where `knowledge/` exists — plus the TUI status bar, `./tui`, shown in every folder, `decision-opencode-statusline-design.md`) and `arwyl-extras/opencode/` (`arwyl-extras`: `secret-capture`). Everything is registered by the plugin; nothing is copied or written into a project — `decision-package-install.md`. Each `package.json` `version` is bumped per ship like `plugin.json`'s (`decision-versioning.md`). Neither is a Claude Code plugin; no `marketplace.json` entry.
+- **OpenCode (2.x)**: two independent plugin packages, each loaded by path from an opencode `plugins` entry — `opencode/` (`arwyl-lite`: the contract as a system part, the `reflect`/`curate`/`knowledge-org` skills, the status-budget note — acting only where `knowledge/` exists — plus the TUI status bar, `./tui`, shown in every folder, `opencode-port/decision-opencode-statusline-design.md`) and `arwyl-extras/opencode/` (`arwyl-extras`: `secret-capture`). Everything is registered by the plugin; nothing is copied or written into a project — `opencode-port/decision-package-install.md`. Each `package.json` `version` is bumped per ship like `plugin.json`'s (`decision-versioning.md`). Neither is a Claude Code plugin; no `marketplace.json` entry.
 
 ## This repo runs its own plugin
 
@@ -20,7 +20,7 @@ Arwyl Lite is installed in its own repo at project scope (`.claude/settings.json
 
 The parts that can be wired to the **working copy** rather than the plugin cache are: the status line points at this checkout's `claude_code/statusline.py`, and `.claude/settings.json` points the status-budget hook at `claude_code/hooks/status-budget.sh` (see "Enforcement mechanisms"). Both exist so edits are visible immediately, without a version bump or reinstall cycle, while actively developing. Everything loaded *as a plugin* — the skills, the `SessionStart` hook — still comes from the version-pinned cache, so skill-text changes need the normal bump-and-reinstall round trip to be exercised here (`decision-versioning.md`).
 
-**OpenCode, same repo.** This repo has a `knowledge/` directory, so with the `arwyl-lite` OpenCode package installed globally any `opencode` run here gets the contract and the three skills from the plugin. Nothing is written into the repo; leftovers from the retired 1.x package are covered in `decision-package-install.md`.
+**OpenCode, same repo.** This repo has a `knowledge/` directory, so with the `arwyl-lite` OpenCode package installed globally any `opencode` run here gets the contract and the three skills from the plugin. Nothing is written into the repo; leftovers from the retired 1.x package are covered in `opencode-port/decision-package-install.md`.
 
 ## Version-bump-for-cache
 
@@ -32,7 +32,7 @@ Claude Code caches an installed plugin keyed by `plugin.json`'s `version` string
 
 ## AGENTS.md is inlined; knowledge files are not
 
-`claude_code/AGENTS.md` is pasted verbatim into the `SessionStart` hook's context (Claude Code hard-caps hook `additionalContext` at 10,000 characters — silent truncation past that, no error). A pre-commit hook (`.githooks`, opt in via `git config core.hooksPath .githooks`) blocks any commit that pushes it over a **9,000-character** budget, and `hooks/session-start.py` warns in-session past the same number. The constant lives in both places and they must stay in sync. With the ~150-char read-instruction line the hook appends, the worst case is ~9,150 against the 10,000 cap. The budget is fixed — new permanent rules get their full text in `KNOWLEDGE_ORG.md` and at most a short pointer in `AGENTS.md`: `decision-agents-md-budget.md`.
+`claude_code/AGENTS.md` is pasted verbatim into the `SessionStart` hook's context (Claude Code hard-caps hook `additionalContext` at 10,000 characters — silent truncation past that, no error). A pre-commit hook (`.githooks`, opt in via `git config core.hooksPath .githooks`) blocks any commit that pushes it over a **9,000-character** budget, and `hooks/session-start.py` warns in-session past the same number. The constant lives in both places and they must stay in sync. With the ~150-char read-instruction line the hook appends, the worst case is ~9,150 against the 10,000 cap. The budget is fixed — new permanent rules get their full text in `KNOWLEDGE_ORG.md` and at most a short pointer in `AGENTS.md`: `conventions/decision-agents-md-budget.md`.
 
 `_basic.md` / `status.md` files are deliberately *not* inlined the same way — a growing `status.md` would blow the cap unnoticed — so the hook points the agent at them and lets it `Read` them instead (`09556ec`).
 
@@ -46,11 +46,11 @@ Reading the cache path directly is also wrong even when it resolves: it is versi
 
 ## Skills are written for the model that runs them
 
-`reflect` and `curate` are pitched at different runtimes. `reflect` runs often and on a Sonnet-class model (currently Sonnet 5, the common day-to-day model) — confirmed across many field runs — so its steps are concrete and checklist-shaped, safe to follow literally.
+`reflect` and `curate` are pitched at different runtimes. `reflect` runs often and on a Sonnet-class model — Sonnet 5 in the field runs seen so far — so its steps are concrete and checklist-shaped, safe to follow literally.
 
-**`curate`'s runtime varies by consumer, and both classes have now been seen.** The design intent was an Opus-class model, so its guidance leans on judgment for the ambiguous classification calls. Real consumers have run it on both Sonnet 5 and Opus 5, the Opus passes in fresh sessions and genuinely restructuring (`audit-2026-07-29-field-study-curate.md`, `audit-2026-08-29-field-study-thescriv.md`). So Opus is achievable and consumers do pick it, but it is not guaranteed. `curate.md`'s step-0 self-check and its Sonnet-survivable guidance both stay: treat judgment-heavy prose there as a bet that pays off on Opus, and keep it working on Sonnet.
+**`curate`'s runtime varies by consumer, and both classes have now been seen.** The design intent was an Opus-class model, so its guidance leans on judgment for the ambiguous classification calls. Real consumers have run it on both Sonnet 5 and Opus 5, the Opus passes in fresh sessions and genuinely restructuring (`conventions/audit-2026-07-29-field-study-curate.md`, `conventions/audit-2026-08-29-field-study-mobile-app.md`). So Opus is achievable and consumers do pick it, but it is not guaranteed. `curate.md`'s step-0 self-check and its Sonnet-survivable guidance both stay: treat judgment-heavy prose there as a bet that pays off on Opus, and keep it working on Sonnet.
 
-The skill can no longer be *told* to pick a better model — it cannot; the model is fixed before the skill text loads. `curate.md`'s step-0 self-check instead has it name its model and offer the user a deferral, which is an instruction the reader can actually act on. See `audit-2026-07-29-field-study-curate.md`.
+The skill can no longer be *told* to pick a better model — it cannot; the model is fixed before the skill text loads. `curate.md`'s step-0 self-check instead has it name its model and offer the user a deferral, which is an instruction the reader can actually act on. See `conventions/audit-2026-07-29-field-study-curate.md`.
 
 When editing a skill, match the guidance to its runtime: rote checklists for `reflect`, judgment-based prose for `curate` — not the reverse.
 
@@ -83,7 +83,7 @@ Some rules are enforced by machinery rather than prose — the choice, and when 
   `secret-capture` skill's scratch dirs after 10 minutes — a backstop for the skill's own instructed
   cleanup step, same "a step that depends on being remembered is not a control" reasoning as the
   status-budget hook above. Silent: no `hookSpecificOutput`, it only ever deletes stale local files.
-  No OpenCode counterpart yet (`decision-secret-capture-scope.md`).
+  No OpenCode counterpart yet (`extras/decision-secret-capture-scope.md`).
 
 Budgets are stated in **characters, not lines** — a line count is not checkable under hard wrapping.
 
@@ -93,4 +93,4 @@ Never use Claude Code's own memory tool for project knowledge — the `knowledge
 
 ## Commit style
 
-Conventional Commits prefix (`feat` / `fix` / `docs` / `chore` / `refine` / `rename`), short subject, body explaining why when it's non-obvious. History is linear on `main`; the one feature branch so far was `opencode-2x` (2026-12-15, owner's request; landed on `main` 2026-12-16 and removed — `status.md`).
+Conventional Commits prefix (`feat` / `fix` / `docs` / `chore` / `refine` / `rename`), short subject, body explaining why when it's non-obvious. History is linear on `main`.

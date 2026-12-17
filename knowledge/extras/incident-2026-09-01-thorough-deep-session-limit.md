@@ -1,5 +1,9 @@
 # Incident — first real `deep` dispatch burned a near-full 5-hour session window (2026-09-01)
 
+> **Redacted 2026-12-17.** Project names replaced with the shared tree's generic labels (the owner's rule: no
+> project is named here) and links to renamed files updated. No claim, date, finding or conclusion changed. The
+> original wording remains in git history.
+
 Frozen record of the `thorough` skill's `deep` level running for real, for the first time, through an
 actual plugin-cache install (`arwyl-extras` `0.3.1`) — resolving `status.md`'s prior open item ("no
 level has actually run yet") with a concrete, and costly, result. Consumer: a third real project (a
@@ -90,7 +94,7 @@ plausibly several times this run's cost, not merely double, with the same all-or
 ## Deliberation
 
 - Reviewed live in-session, 2026-09-01, from the consumer's own local transcript and subagent JSONL logs
-  (`~/.claude-profiles/second/projects/-home-trace-Projects-gym/`, not this repo's own transcripts).
+  (the consumer's project folder under `~/.claude-profiles/second/projects/`, not this repo's own transcripts).
 - `decision-thorough-skill.md` — the decision this incident's findings apply to.
 - `audit-2026-08-31-thorough-skill-evidence.md`, `audit-2026-08-31-thorough-skill-external-techniques.md`
   — the design and evidence this level was built on.

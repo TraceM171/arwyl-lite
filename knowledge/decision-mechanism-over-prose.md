@@ -12,7 +12,7 @@ so it is countable at all. Second, pre-existing: the `AGENTS.md` size budget in 
 
 ## Why (current reasoning)
 
-The 2026-07-29 field study (`audit-2026-07-29-field-study-curate.md`) found the entry budget
+The 2026-07-29 field study (`conventions/audit-2026-07-29-field-study-curate.md`) found the entry budget
 violated in **7 of 7** work sessions examined, spanning three weeks and two arwyl versions. In every
 case a `reflect` pass trimmed entries written by the *immediately preceding* commit — the same
 session's own live capture.
@@ -70,10 +70,10 @@ positives on the other 94.
 
 ## Deliberation
 
-- `audit-2026-07-29-field-study-curate.md` — the field study: the 7/7 evidence, the transcript
+- `conventions/audit-2026-07-29-field-study-curate.md` — the field study: the 7/7 evidence, the transcript
   timing that rules out "the rule didn't reach the writer", and the character calibration.
-- `audit-2026-08-29-field-study-thescriv.md` — field-confirmed in a second, unrelated consumer.
+- `conventions/audit-2026-08-29-field-study-mobile-app.md` — field-confirmed in a second, unrelated consumer.
   The `PostToolUse` hook fired via the **plugin-delivered** path (not this repo's working-copy
-  wiring), flagged two marginal overages (301, 302 chars) the agent then trimmed, and the sanctum
-  7-of-7 pattern (a `reflect` pass trimming the preceding commit's over-budget entries) did **not**
+  wiring), flagged two marginal overages (301, 302 chars) the agent then trimmed, and the field-test
+  consumer's 7-of-7 pattern (a `reflect` pass trimming the preceding commit's over-budget entries) did **not**
   recur — 0 of 5, with 58 of 58 `status.md` entries under budget.

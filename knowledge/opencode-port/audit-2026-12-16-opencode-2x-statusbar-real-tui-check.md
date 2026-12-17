@@ -1,10 +1,14 @@
 # Audit — the 2.x status bar in the real opencode 2.5 TUI: what held, two defects, one skill fix (2026-12-16)
 
+> **Redacted 2026-12-17.** Project names replaced with the shared tree's generic labels (the owner's rule: no
+> project is named here) and links to renamed files updated. No claim, date, finding or conclusion changed. The
+> original wording remains in git history.
+
 **Status:** CLOSED 2026-12-16. The fixes are in `decision-opencode-statusline-design.md` (the knowledge row, the
 nested knowledge repo) and `decision-secret-capture-scope.md` (the `shell` timeout); this keeps what the check
 found. It follows `audit-2026-12-16-opencode-2x-statusbar-port.md`, whose "not tested" list this check mostly closes.
 
-**Who and how:** another Claude session working for the owner (the AI-setup session) loaded branch `opencode-2x` in
+**Who and how:** another Claude session working for the owner (the agent-harness session) loaded branch `opencode-2x` in
 the real opencode 2.5 TUI in a lab sandbox, with real DeepSeek sessions (about $0.011) and a copy of the owner's real
 global config (the context-watch block and the native Context block hidden). It touched neither this repo nor the
 owner's real config, and reported to this session over a cross-session message. Nothing here was seen directly by

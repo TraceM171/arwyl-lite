@@ -27,7 +27,7 @@ the plugin; nothing is copied into a project and nothing is written there** — 
 - The contract text is read once at `setup`, so it is byte-stable between requests; only the closing line
   changes, and only when a mandatory file appears or empties. It is delivered on every request, so it
   survives a compaction by construction. It is kept within 9,000 characters (a test fails above), the size
-  `AGENTS.md` was held to (`decision-agents-md-budget.md`), because it rides every request.
+  `AGENTS.md` was held to (`../conventions/decision-agents-md-budget.md`), because it rides every request.
 - A skill the plugin registers replaces one already registered under the same id, so a stale copy cannot
   shadow it.
 
@@ -43,7 +43,7 @@ the plugin; nothing is copied into a project and nothing is written there** — 
   Creating the first `knowledge/` is a deliberate `mkdir`. The status bar is a view, not a request, so it is
   outside that rule (owner, 2026-12-15: the earlier "inert without `knowledge/`" was meant for the contract, the
   skills and the status note only).
-- Two packages, not one, for the reason `decision-plugin-split.md` gives: each installs alone.
+- Two packages, not one, for the reason `../decision-plugin-split.md` gives: each installs alone.
   `arwyl-extras/opencode/src/index.js` therefore repeats `arwyl-lite`'s small skill-loading code instead of
   importing it.
 - Each package keeps its skills two directories below its root because `secret-capture` tells the model its
@@ -67,9 +67,9 @@ the plugin; nothing is copied into a project and nothing is written there** — 
   has no such constraint and re-checks on every refresh.)
 - **Gating the TUI half at setup** — rejected: see the status bar decision.
 - **A `knowledge/` gate on `arwyl-extras`** — asked and declined (owner call), to keep extras independent of
-  the knowledge tree (`decision-plugin-split.md`).
+  the knowledge tree (`../decision-plugin-split.md`).
 - **An `opencode` entry in `.claude-plugin/marketplace.json`** — it isn't a Claude Code plugin
-  (`incident-2026-08-31-arwyl-extras-invalid-agents-key.md` is what manifest-guessing costs).
+  (`../extras/incident-2026-08-31-arwyl-extras-invalid-agents-key.md` is what manifest-guessing costs).
 - **Publishing to the npm registry now** — not done: no account or scope; a path entry exercises the same
   package shape, and both packages are `private`.
 
@@ -82,11 +82,11 @@ the plugin; nothing is copied into a project and nothing is written there** — 
   until deleted by hand; the skill copies are shadowed by the registered ones.
 - `arwyl-extras`' skill shows up in every project's skill list.
 - Two more versions to bump per ship, `opencode/package.json` and `arwyl-extras/opencode/package.json`
-  (`decision-versioning.md`).
+  (`../decision-versioning.md`).
 - The TUI half is a TSX file the host loads from the package path; it needs no install because the host provides
   `solid-js`, `@opentui/solid` and `@opencode/plugin`. Its `.js` logic is tested under Node, the component by a
   headless render (`npm run test:tui`) outside `npm test`.
-- What has been seen on a real opencode host, and what is still unseen, is tracked in `status.md` Open; the audits'
+- What has been seen on a real opencode host, and what is still unseen, is tracked in `../status.md` Open; the audits'
   "Not tested" sections list the original gaps.
 
 ## Deliberation

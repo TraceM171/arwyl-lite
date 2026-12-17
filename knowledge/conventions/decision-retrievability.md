@@ -20,7 +20,7 @@ file and/or the task sites it governs; the mandatory files stay short — pointe
   scale/distance regime the test could not reach, and makes explicit an instinct `reflect` already
   showed (it filed a cross-cutting preference into a mandatory-read file unprompted). This is the
   **first rule added from a design-gap analysis rather than an observed consumer failure** — a
-  deliberate, one-off departure from the project's evidence-first bar (`_basic.md`), justified only
+  deliberate, one-off departure from the project's evidence-first bar (`../_basic.md`), justified only
   because the fix is cheap and low-risk: pointers and guidance, no new kind, no new mechanism.
 
 ## Rejected

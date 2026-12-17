@@ -1,11 +1,15 @@
-# Audit — field study of AI-setup, live-capture fan-out on unconfirmed conclusions (2026-09-08)
+# Audit — field study of the agent-harness consumer, live-capture fan-out on unconfirmed conclusions (2026-09-08)
 
-Frozen record of a read-only transcript study of AI-setup's last session (`fbd5790b`, profile
+> **Redacted 2026-12-17.** Project names replaced with the shared tree's generic labels (the owner's rule: no
+> project is named here) and links to renamed files updated. No claim, date, finding or conclusion changed. The
+> original wording remains in git history.
+
+Frozen record of a read-only transcript study of the agent-harness consumer's last session (`fbd5790b`, profile
 `~/.claude-profiles/second`), prompted by the owner's hypothesis that `arwyl-lite` consumers
 write to `knowledge/` too often, too early — before a fact is actually verified, confirmed, or
 thought through. Not run via the `field-study` skill; done by direct parsing of the session
-transcript's `tool_use` blocks (Python over the `.jsonl`), same evidentiary bar. AI-setup was
-previously studied in `audit-2026-09-02-field-study-ai-setup.md` (a different topic, `thorough`
+transcript's `tool_use` blocks (Python over the `.jsonl`), same evidentiary bar. That consumer was
+previously studied in `audit-2026-09-02-field-study-thorough-deep.md` (a different topic, `thorough`
 `deep`) — this is a second, unrelated study of the same consumer, hence the shared prefix with a
 different date and descriptor.
 
@@ -17,7 +21,7 @@ see its own `incident-2026-09-02-statusline-unborn-branch-knowledge-repo.md`).
 ## Baseline
 
 - **Session studied:** `fbd5790b-4f93-4e53-b2c6-53bc2317966a.jsonl`, 2026-09-08 16:39:40–17:29:04Z
-  (~49 min), AI-setup project. Task: replace the OpenCode Go "vehicle" for a multi-agent harness
+  (~49 min), the agent-harness consumer. Task: replace the OpenCode Go "vehicle" for a multi-agent harness
   after Go was ruled out in the prior session (`5451dee5`, ends 16:37:34Z — confirmed no gap).
 - **n=1, and the worst available case**, not a representative average session: an open,
   multi-constraint vendor investigation with the owner actively supplying corrections live. Stated

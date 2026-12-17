@@ -3,7 +3,7 @@
 **Status:** ACTIVE since 2026-08-31 (reaffirmed 2026-09-01, 2026-09-02)
 **Decision:** Ship a new `thorough` skill plus a dispatched `investigator` subagent in `arwyl-extras`
 (`arwyl-extras/skills/thorough/`, `arwyl-extras/agents/investigator.md`) — not `arwyl-lite`, per the
-same no-knowledge-tree-dependency split test as `decision-plugin-split.md`. Domain-agnostic: research,
+same no-knowledge-tree-dependency split test as `../decision-plugin-split.md`. Domain-agnostic: research,
 an implementation plan that must strictly follow existing patterns, a non-technical review (diet,
 finances, a document), anything big enough that missing something is costly — not scoped to
 "investigation" as a task type, and not scoped to code. Three levels, trading cost for breadth and
@@ -33,7 +33,7 @@ something the evidence independently confirmed fixes anything.
 `audit-2026-08-31-thorough-skill-evidence.md` found **one** concrete instance of the failure this was
 meant to fix — a session that skipped straight into ad-hoc coverage instead of enumerating the surface
 first, caught by the owner, redone. Against this repo's own bar for a mandatory mechanism
-(`decision-mechanism-over-prose.md`: observed **read-then-violated, repeatedly**), N=1 does not clear
+(`../decision-mechanism-over-prose.md`: observed **read-then-violated, repeatedly**), N=1 does not clear
 it — and the same audit found the opposite signal too: the prose-only fix that followed held on its one
 retest, and a separate case (a single agent given an explicit scope and explicit permission to take its
 time) performed adequately with no mechanism at all. A blanket mandatory mechanism was not justified by
@@ -43,7 +43,7 @@ What *is* justified, and what changed the scope from "build nothing" to "build t
 enumerate-first step is cheap, mechanical, and directly answers the one confirmed failure — it costs
 one file write before searching starts, and turns "was this thorough?" from an assertion into a
 checkable planned-vs-covered fact. That part ships as the always-on default, same honesty class as
-`decision-retrievability.md` ("preventive, reasoned not measured").
+`../conventions/decision-retrievability.md` ("preventive, reasoned not measured").
 
 The `deep`/`max` fan-out and verification machinery is a different kind of bet: the owner asked for it
 directly, for cases where the stakes justify paying for breadth and depth regardless of whether last
@@ -88,9 +88,9 @@ instant its notification verifiably reads like a finished report, at whichever s
 concurrency is a separate speed/exposure dial — `speed`: `fast`/`regular`/`slow`, default `regular`, up to
 `ceil(cap/2)` branches outstanding at once, refilling as each is checkpointed. A second real run hit the
 account limit again at `slow` and branches 1–3 survived, confirming the loss is driven by total token
-spend, not concurrency (`audit-2026-09-01-thorough-gym-live-run.md`, Finding 1). A later 6-branch
+spend, not concurrency (`audit-2026-09-01-thorough-second-deep-run.md`, Finding 1). A later 6-branch
 `deep`/`regular` run completed fully with no limit hit, the window holding ≤3 outstanding throughout
-(`audit-2026-09-02-field-study-ai-setup.md`).
+(`audit-2026-09-02-field-study-thorough-deep.md`).
 
 **Resume reads a branch's own transcript first.** The durable checklist file carries a manifest: origin
 session ID (`$CLAUDE_CODE_SESSION_ID`), project directory, and per-branch status, agent ID, and exact
@@ -99,20 +99,20 @@ subagent transcript path recorded at dispatch — those paths are documented and
 session, a different session, or a different account — tries a direct read of the branch's transcript
 first, since that needs no live agent and no session or account match: in the one real cross-account case
 it recovered a branch whose notification had arrived one turn before the limit killed the turn that would
-have checkpointed it (`audit-2026-09-01-thorough-gym-live-run.md`, Findings 2–3). `SendMessage`-by-agent-ID
+have checkpointed it (`audit-2026-09-01-thorough-second-deep-run.md`, Findings 2–3). `SendMessage`-by-agent-ID
 — confirmed same-session, and once cross-session at small scale on a single cleanly-completed transcript
 (`audit-2026-09-01-thorough-resume-design.md`, Findings 4–5) — and then a fresh dispatch are the successive
 fallbacks. Cross-session resume is best-effort, not guaranteed.
 
 **Findings are written once.** Write-token duplication was measured at three re-emissions of the same
 material — the subagent's report, the orchestrator's checkpoint `Edit`, and step 4's re-`Write` into a
-permanent knowledge file (`audit-2026-09-01-thorough-gym-live-run.md`, Finding 4). So `investigator` writes
+permanent knowledge file (`audit-2026-09-01-thorough-second-deep-run.md`, Finding 4). So `investigator` writes
 its full findings to a single per-branch results file its dispatch brief assigns, and returns only a
 **one-sentence** report — nuance that feels lossy at one sentence belongs in the results file; a failed
 write falls back to reporting in full, so findings are never silently dropped. The checklist links to each
 results file rather than inlining it, and keeps exactly one status-bearing line per branch, extended in
 place through `pending` → `launched` → `finished` — never a second, disagreeing `Status:` line
-(`audit-2026-09-02-field-study-ai-setup.md`, Findings 1–2). Scope, boundary, and lettered sub-items stay
+(`audit-2026-09-02-field-study-thorough-deep.md`, Findings 1–2). Scope, boundary, and lettered sub-items stay
 intact through `finished`: the rule keeps findings *text* out of the checklist, not the enumeration. Step 4
 reuses step 3's synthesis instead of regenerating it, and offers to delete the superseded working checklist
 and results files once persistence succeeds. All of this is instructed, not harness-enforced: subagent
@@ -131,10 +131,10 @@ ship an experimental `arwyl-extras/workflows/*.js` alternative is an open, not-y
 ## Rejected
 
 - **A blanket mandatory mechanism (fan-out always-on, no levels)** — the evidence bar this repo already
-  holds itself to (`decision-mechanism-over-prose.md`) is not met; N=1 with a clean retest does not
+  holds itself to (`../decision-mechanism-over-prose.md`) is not met; N=1 with a clean retest does not
   justify making the heavy path the only path.
 - **Ship nothing, rely on the free technique alone** (explicit scope + explicit permission to take time
-  + strict framing — what worked in the TheScriv counter-instance) — rejected as the *only* answer: it
+  + strict framing — what worked in the mobile-app consumer's counter-instance) — rejected as the *only* answer: it
   is real and worth knowing, but it doesn't explain why the one confirmed failure happened (no scope was
   given at all, because nothing had been enumerated yet), and it leaves the owner with no path to a
   deliberately higher-cost option for cases they judge worth it.
@@ -167,7 +167,7 @@ ship an experimental `arwyl-extras/workflows/*.js` alternative is an open, not-y
   denying anything outside it. Not shipped: it needs a way to identify which dispatched subagent a given
   tool call belongs to and keep the manifest current under concurrent (`fast`/`regular`) dispatch, and one
   run's evidence doesn't justify that complexity yet against this repo's own mechanism bar
-  (`decision-mechanism-over-prose.md`). Shipped instead: the prompt-scoped version (see "Why"). **Named
+  (`../decision-mechanism-over-prose.md`). Shipped instead: the prompt-scoped version (see "Why"). **Named
   trigger to revisit:** `investigator` writing outside its assigned path in a real run.
 
 ## Consequences accepted
@@ -177,7 +177,7 @@ ship an experimental `arwyl-extras/workflows/*.js` alternative is an open, not-y
   of this decision; revisit then rather than treating the bet as proven by having shipped it.
 - **The cost is real and can exhaust a session-limited account.** A single `deep` dispatch burned a
   near-full 5-hour session window (`incident-2026-09-01-thorough-deep-session-limit.md`); checkpointing
-  means branches already checkpointed survive a limit hit (`audit-2026-09-01-thorough-gym-live-run.md`,
+  means branches already checkpointed survive a limit hit (`audit-2026-09-01-thorough-second-deep-run.md`,
   Finding 1), not that the run is cheap.
 - `investigator`'s read-only design is narrowly relaxed (one `Write`, one assigned path, prompt-enforced) —
   a real departure from its original "no editing tools" framing, accepted because the cost it removes is
@@ -188,16 +188,17 @@ ship an experimental `arwyl-extras/workflows/*.js` alternative is an open, not-y
   and against a usage-limit-killed transcript; the `investigator` `Write` restriction is instructed, not
   harness-enforced (see Rejected); the cost warning still doesn't name a session-limit figure for non-API
   accounts; and `max` has never run, so its cost — finer branches *plus* a full verify wave, plausibly
-  several times `deep`'s — is unmeasured.
+  several times `deep`'s — is unmeasured; and whether to also ship an experimental
+  `arwyl-extras/workflows/*.js` alternative is undecided (see "Why").
 - A second local-transcript search of this depth is expensive (two background passes, ~108
   transcripts); not a pattern to repeat casually for every future plugin addition — reserved for
   proposals of this size.
 
 ## Deliberation
 
-- `audit-2026-09-02-field-study-ai-setup.md` — first observed full `deep` completion (a fourth,
+- `audit-2026-09-02-field-study-thorough-deep.md` — first observed full `deep` completion (a fourth,
   unrelated consumer): the checklist-collapse and investigator-report-length fixes behind `0.3.5`.
-- `audit-2026-09-01-thorough-gym-live-run.md` — the second real `deep` run: write-token duplication
+- `audit-2026-09-01-thorough-second-deep-run.md` — the second real `deep` run: write-token duplication
   measured directly, a real cross-account resume case, and the `0.3.4` fixes it justified.
 - `audit-2026-09-01-thorough-resume-design.md` — the five live tests behind the `0.3.3` speed-lever and
   resume design: notification independence/duplication, subagent transcript path stability, same- and
@@ -209,8 +210,8 @@ ship an experimental `arwyl-extras/workflows/*.js` alternative is an open, not-y
 - `audit-2026-08-31-thorough-skill-external-techniques.md` — same-day external corroboration against
   Anthropic's own multi-agent research system and the wider literature; the source of the boundary,
   "covered"-criterion, and source-quality fixes, and of the named multi-voter-panel revisit trigger.
-- `decision-mechanism-over-prose.md` — the bar this proposal was checked against, and did not clear in
+- `../decision-mechanism-over-prose.md` — the bar this proposal was checked against, and did not clear in
   full (hence the leveled, opt-in shape rather than an always-on mechanism).
-- `decision-retrievability.md` — the precedent for an honestly-labeled preventive addition on thin
+- `../conventions/decision-retrievability.md` — the precedent for an honestly-labeled preventive addition on thin
   evidence.
-- `decision-plugin-split.md` — why `arwyl-extras`, not `arwyl-lite`.
+- `../decision-plugin-split.md` — why `arwyl-extras`, not `arwyl-lite`.

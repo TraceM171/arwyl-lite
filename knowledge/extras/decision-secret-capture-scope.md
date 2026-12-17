@@ -19,7 +19,7 @@ one-line output, rather than making a structured tool call.
 "never let the value enter context" guarantee already comes from the script choosing not to print it to
 stdout; an MCP server would need the identical discipline in its own response, not gain anything from the
 transport). What it would buy is invocation reliability and always-on discoverability, at the cost of a
-persistent server process and more plugin-lifecycle surface — and per `decision-mechanism-over-prose.md`,
+persistent server process and more plugin-lifecycle surface — and per `../decision-mechanism-over-prose.md`,
 this project builds mechanism from *observed* failure, not speculatively. Every test of the skill so far
 succeeded, including a cold read of `SKILL.md`'s own instructions with no prior context. Revisit if the
 skill-based invocation actually misfires in real use, or if the owner wants the discoverability regardless
@@ -46,7 +46,7 @@ risks above, not as a default follow-up.
 The OpenCode copy (`arwyl-extras/opencode/skills/secret-capture/`, with its scripts in `arwyl-extras/opencode/scripts/`:
 `cleanup-secret.sh` byte-identical, `capture-secret.sh` differing in the dialog wording, which says "the agent" instead
 of naming Claude because opencode can run any model) ships without the `Stop`-hook `sweep-secrets.sh` backstop the
-Claude Code plugin has (`stack.md`'s "Enforcement mechanisms"). `session.idle` exists in OpenCode's `Event`
+Claude Code plugin has (`../stack.md`'s "Enforcement mechanisms"). `session.idle` exists in OpenCode's `Event`
 union and a generic `event` hook exists to observe it, but whether a server plugin's `event` hook reliably
 fires on `session.idle` in practice is unconfirmed — and project-local plugins load lazily (only after the
 first directory-scoped request), an added wrinkle for a backstop meant to catch cleanup regardless of when
@@ -57,7 +57,7 @@ by this — the OpenCode `SKILL.md` notes that cleanup is *more* load-bearing th
 **The foreground call carries `timeout: 200000`.** The script bounds itself at 180s, but 2.x's `shell` tool waits
 120s by default and moves a longer command to the background instead of killing it, so the skill tells the agent to
 pass 200000 ms: above the script's bound, so its own `TIMEOUT` line always arrives first. The shell timeout's
-behaviour is the AI-setup session's finding from the real 2.5 TUI (`audit-2026-12-16-opencode-2x-statusbar-real-tui-check.md`),
+behaviour is the agent-harness session's finding from the real 2.5 TUI (`../opencode-port/audit-2026-12-16-opencode-2x-statusbar-real-tui-check.md`),
 and it confirmed the argument against the real 2.x `shell` schema: `timeout`, an integer in milliseconds (0 disables
 it, default 120000 for foreground commands), next to `background` and `workdir`.
 
@@ -74,7 +74,7 @@ it, default 120000 for foreground commands), next to `background` and `workdir`.
 - Session 2026-07-31 (this repo) — both calls made in the same conversation that built and shipped
   `secret-capture`: MCP raised and deferred by the owner after the skill was already working end-to-end;
   the guard hook raised and deferred *before* building anything, via a direct question.
-- `decision-plugin-split.md` — the sibling decision this skill shipped under; scoped to *why two plugins*,
+- `../decision-plugin-split.md` — the sibling decision this skill shipped under; scoped to *why two plugins*,
   not to `secret-capture`'s own internal design, hence a separate file here.
 - `incident-2026-07-31-capture-secret-cleanup-bug.md` — a real bug found while building this skill (a
   `set -e` pitfall that silently skipped cleanup on failure paths), unrelated to the scope choices above
@@ -82,4 +82,4 @@ it, default 120000 for foreground commands), next to `background` and `workdir`.
 - `incident-2026-07-31-secret-capture-auto-mode-block.md` — a real-use denial under Claude Code's auto-mode
   classifier, checked against the MCP-tool revisit trigger above and not reopened: a mode-dependent
   constraint, not the invocation misfire that trigger was written for.
-- `deploy-2026-09-12-opencode-support.md`, Phase 3 — the OpenCode port and the backstop deferral.
+- `../opencode-port/deploy-2026-09-12-opencode-support.md`, Phase 3 — the OpenCode port and the backstop deferral.
