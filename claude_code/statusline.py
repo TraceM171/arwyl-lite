@@ -13,7 +13,7 @@ ITALIC = "\033[3m"
 SEP = f"{DIM} · {RESET}"
 
 # Marks a segment as session-scoped — italic, meaning "resets/changes on a new Claude session"
-# (context %, session line-diff, knowledge read/edit counts, reflect nudge) as opposed to
+# (context %, cost, knowledge read/edit counts, reflect nudge) as opposed to
 # persistent environment/repo state (git branch, model choice, rate limits, curate nudge).
 def italic(s):
     return ITALIC + s.replace(RESET, RESET + ITALIC) + RESET
@@ -65,7 +65,7 @@ def fmt_reset(rl):
     c = used_dot_color(used)
     return f"{c}●{RESET}\033[1m {used:.0f}%{RESET} ({countdown})"
 
-# Session cost — data["cost"]["total_cost_usd"], same object session line-diff/duration read from.
+# Session cost — data["cost"]["total_cost_usd"], same object the duration is read from.
 cost_usd = data.get("cost", {}).get("total_cost_usd")
 cost_str = italic(f"\033[1m${cost_usd:.2f}{RESET}") if cost_usd is not None else None
 
@@ -78,8 +78,8 @@ profile_str = f"\033[1m{profile}{RESET}" if profile and profile not in ("main", 
 
 # OSC8 hyperlink — wraps text so terminals that support it (iTerm2, kitty, wezterm, VSCode)
 # can click through to a generated local page. Terminals without support just show the text,
-# no link. Only count segments (read / edited / branch / session stats) get wrapped — labels
-# and names stay plain so it's clear what's clickable. All four link into the same combined
+# no link. Only count segments (read / edited / branch stats) get wrapped — labels
+# and names stay plain so it's clear what's clickable. All three link into the same combined
 # page (one write_page call per render), each to its own section via #anchor.
 def hyperlink(text, path):
     return f"\033]8;;file://{path}\033\\{text}\033]8;;\033\\"
@@ -183,9 +183,9 @@ def _list_html(rows):
             lis.append(f'<li class="plain"><span class="path">{path}</span>{stat_html}</li>')
     return "<ul>" + "".join(lis) + "</ul>"
 
-# One page per category (knowledge / branch / session) — each clickable count links to its own
-# file. "Expand all" toolbar only appears when the page actually has foldable diffs (branch,
-# session); the knowledge page has none, so it's omitted there automatically.
+# One page per category (knowledge / branch) — each clickable count links to its own
+# file. "Expand all" toolbar only appears when the page actually has foldable diffs (branch);
+# the knowledge page has none, so it's omitted there automatically.
 def write_page(name, session_key, title, sections):
     if not sections:
         return None
@@ -318,46 +318,6 @@ def git_diff_patches(repo_path, paths):
     if current_path is not None:
         patches[current_path] = "\n".join(current_lines)
     return patches
-
-def session_line_diff():
-    if not transcript_path:
-        return None
-    added = removed = 0
-    per_file, per_file_diff = {}, {}
-    try:
-        with open(transcript_path) as f:
-            for line in f:
-                try:
-                    entry = json.loads(line)
-                except Exception:
-                    continue
-                tur = entry.get("toolUseResult")
-                if not isinstance(tur, dict):
-                    continue
-                fp = tur.get("filePath")
-                a = d = 0
-                chunks = []
-                for hunk in tur.get("structuredPatch") or []:
-                    hlines = hunk.get("lines") or []
-                    for l in hlines:
-                        if l.startswith("+") and not l.startswith("+++"):
-                            a += 1
-                        elif l.startswith("-") and not l.startswith("---"):
-                            d += 1
-                    header = f"@@ -{hunk.get('oldStart')},{hunk.get('oldLines')} +{hunk.get('newStart')},{hunk.get('newLines')} @@"
-                    chunks.append("\n".join([header] + hlines))
-                added += a
-                removed += d
-                if fp and (a or d):
-                    pa, pd = per_file.get(fp, (0, 0))
-                    per_file[fp] = (pa + a, pd + d)
-                    existing = per_file_diff.get(fp, "")
-                    per_file_diff[fp] = (existing + "\n" if existing else "") + "\n".join(chunks)
-    except FileNotFoundError:
-        pass
-    except OSError:
-        return None
-    return added, removed, per_file, per_file_diff
 
 def knowledge_activity():
     if not project_dir:
@@ -537,7 +497,6 @@ knowledge_repo_path = os.path.join(project_dir, "knowledge") if project_dir else
 knowledge_is_repo = bool(knowledge_repo_path) and knowledge_repo_path in repo_paths
 if knowledge_is_repo:
     repo_paths = [p for p in repo_paths if p != knowledge_repo_path]
-diff = session_line_diff()
 kn = knowledge_activity()
 
 branch_sections = []
@@ -584,25 +543,6 @@ def _render_repo_text(dot, label, branch, ahead_behind, stat_text, sec_id):
 
 repo_parts = [_render_repo_text(*r) for r in repo_renders]
 knowledge_repo_str = _render_repo_text(*knowledge_repo_render) if knowledge_repo_render else None
-
-per_file, per_file_diff = {}, {}
-if diff is not None:
-    added, removed, per_file, per_file_diff = diff
-else:
-    cost = data.get("cost", {})
-    added, removed = cost.get("total_lines_added"), cost.get("total_lines_removed")
-lines_str = None
-if added is not None or removed is not None:
-    session_stat_text = f"\033[1m+{added or 0}-{removed or 0}{RESET}"
-    if (added or removed) and session_key and per_file and project_dir:
-        session_rows = [
-            (os.path.relpath(p, project_dir), f"+{a} -{d}", _truncate_diff(per_file_diff[p]) if per_file_diff.get(p) else None)
-            for p, (a, d) in sorted(per_file.items())
-        ]
-        page_path = write_page("session", session_key, "Session changes", [("Changed files", "session", session_rows)])
-        if page_path:
-            session_stat_text = hyperlink(session_stat_text, page_path + "#session")
-    lines_str = italic(f"{DIM}session {RESET}{session_stat_text}")
 
 kn_str = None
 if kn is not None:
@@ -654,13 +594,12 @@ if kn is not None:
     if curate_trigger:
         kn_str += f"{SEP}{Y}●{RESET} \033[1mcurate?{RESET} {DIM}(dirtiness){RESET}"
 
-git_line_parts = ([lines_str] if lines_str else []) + repo_parts
 status_parts = [ctx_str, model_str] + ([cost_str] if cost_str else []) + rl_parts + ([profile_str] if profile_str else [])
 
 lines = []
 if kn_str:
     lines.append(kn_str)
-if git_line_parts:
-    lines.append(SEP.join(git_line_parts))
+if repo_parts:
+    lines.append(SEP.join(repo_parts))
 lines.append(SEP.join(status_parts))
 print("\n".join(lines))

@@ -86,7 +86,7 @@ read yourself (`mkdir -p knowledge/.local && touch knowledge/_basic.md knowledge
 
 The **TUI half** is a status bar at the bottom of the right panel (`sidebar.footer`, just above opencode's own
 directory line), shown in **every** folder — it only reads, so it cannot change a request. It draws the same rows as
-the 1.x bar, like Claude Code's status line, without the `session +A-D` row. In any folder: one row per git repo up
+the 1.x bar, like Claude Code's status line; neither has the 1.x `session +A-D` row. In any folder: one row per git repo up
 to three levels under the folder, each with branch, ahead/behind and +/- (click a repo for its changed files and
 diffs); a directory holding a `.statusline-ignore` file is skipped. Only in a folder with `knowledge/`: a blank row, a git row of its
 own when `knowledge/` is a repo (also inside a project repo), the read/edited counts `4 (100%) · 3 (75%)`, and the
@@ -181,7 +181,7 @@ ln ~/agents-template/claude_code/KNOWLEDGE_ORG.md .claude/skills/knowledge-org/S
 
 ## Status Line
 
-`claude_code/statusline.py` — Claude Code status line script (knowledge-tree activity with reflect/curate nudges, git branch/session diffs, context %, model, rate-limit countdowns). Not installable via the plugin — `statusLine` is a user-level setting only, so it needs a manual symlink either way.
+`claude_code/statusline.py` — Claude Code status line script (knowledge-tree activity with reflect/curate nudges, git branch diffs, context %, model, rate-limit countdowns). Not installable via the plugin — `statusLine` is a user-level setting only, so it needs a manual symlink either way.
 
 **If you have a manual clone** (Option B, or developing/testing this repo):
 ```bash

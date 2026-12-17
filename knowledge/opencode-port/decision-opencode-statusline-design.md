@@ -60,7 +60,7 @@ Top to bottom (`src/statusbar/format.js` holds the text of every row; muted = la
 - **The `session +A-D` row and its dialog** (the 1.x row, counted from the session's own edit calls; kept on 2026-12-16,
   removed 2026-12-17 after real use): the owner can already see the added and removed lines on the repo rows and the
   knowledge repo row. What goes with it: the list, with patches, of the files this session edited, including files
-  outside any repo.
+  outside any repo. Claude Code's status line dropped its `session` segment the same day, for the same reason (owner).
 - **A context row, a model row** (tried 2026-12-16, removed): the 1.x bar had neither; opencode's footer already shows
   the context figure and its message labels the model (the owner: it "already shows 'strong tier'"). The owner's plan
   to hide the native Context block is not needed for this bar. The lookup code (`ModelInfo.name`, token totals,
