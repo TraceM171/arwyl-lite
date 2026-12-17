@@ -8,7 +8,7 @@ The OpenCode integration: two opencode 2.x plugin packages — `opencode/` (`arw
 |------|----------|
 | `_basic.md` | this file — domain index |
 | `decision-package-install.md` | the two OpenCode 2.x packages that register everything from the plugin and write nothing into a project — why, what was retired, and the extras exception |
-| `decision-opencode-statusline-design.md` | the OpenCode 2.x status bar: the 1.x bar's rows at the bottom of the right panel in every folder (session +A-D, git repos), knowledge rows only with `knowledge/`; why, and what stays out |
+| `decision-opencode-statusline-design.md` | the OpenCode 2.x status bar: the 1.x bar's rows but its session one, at the bottom of the right panel in every folder (git repos), knowledge rows only with `knowledge/`; why, and what stays out |
 | `audit-2026-09-11-opencode-hook-injection-test.md` | live test: OpenCode's `tool.execute.after` can inject model context via `output.output` — unblocked OpenCode Phase 2 |
 | `audit-2026-09-11-opencode-bash-async-and-atref-test.md` | live tests: bash-tool detachment mechanics, a 90s+ synchronous call survives with no cap, `@file` pointers don't auto-expand in skill content — shaped OpenCode Phase 3 |
 | `audit-2026-09-12-opencode-statusline-feasibility.md` | feature-by-feature statusline port study — narrowed the OpenCode plan's blanket "Not planned" |
