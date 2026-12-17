@@ -4,14 +4,14 @@
 
 ## Current version
 
-`arwyl-lite` `0.1.27` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.5`
+`arwyl-lite` `0.1.28` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.5`
 (`arwyl-extras/.claude-plugin/plugin.json`). Both from marketplace `arwyl-lite-marketplace` → GitHub
 `TraceM171/arwyl-lite`, two `source` entries in one `.claude-plugin/marketplace.json`. The OpenCode 2.x packages (landed
 on `main` from branch `opencode-2x`, 2026-12-16, three commits; pushed 2026-12-17): `opencode/package.json` `0.2.0`,
 `arwyl-extras/opencode/package.json` `0.1.1`.
 
 This machine's plugin cache holds `arwyl-lite` `0.1.27` and `arwyl-extras` `0.3.5` (cache directories
-dated 2026-09-09). A cached directory proves a fetch, not exercised behaviour: `arwyl-lite` `0.1.18`–`0.1.27`
+dated 2026-09-09). A cached directory proves a fetch, not exercised behaviour: `arwyl-lite` `0.1.18`–`0.1.28`
 are unverified via the cache path on this machine, only behavioural (the dev-symlink path runs the working
 copy directly regardless, see `incident-2026-09-02-statusline-unborn-branch-knowledge-repo.md`'s
 Deliberation). `arwyl-extras` changes through `0.2.2` were verified by running the working-copy scripts
@@ -23,6 +23,7 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Recent changes
 
+- **2026-12-17** — `arwyl-lite` bumped to `0.1.28` (owner's call) so the `.statusline-ignore` statusline change (`742f32b`) reaches Claude Code installs once pushed; committed locally. `decision-versioning.md`.
 - **2026-12-17** — OpenCode setup frozen for daily use; both packages load by local path. Reflect done; `main` (the 2.x packages, the status bar, the dialog fix) pushed to `origin`. Still unseen: a real reflect or curate clearing its nudge. `decision-package-install.md`.
 - **2026-12-16** — OpenCode `secret-capture` dialogs say "the agent" instead of naming Claude, since opencode can run any model; the Claude Code script is unchanged. `0.1.1`, landed on `main`. `decision-secret-capture-scope.md`.
 - **2026-12-16** — OpenCode 2.x work landed on `main` from `opencode-2x` (owner's approval; three commits). The 1.x-format status bar is seen in the real 2.5 TUI; the session total keeps its ` ~` (owner's call). `decision-opencode-statusline-design.md`.
@@ -178,8 +179,8 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
   AI-setup session — skills offered once and none in a folder without `knowledge/`, the `curate?` row, the `0.1.1`
   dialog text. Still unseen: the contract after a compaction, and a real `reflect`/`curate` clearing its nudge. The
   `sweep-secrets` backstop is out of scope (owner's call). `audit-2026-12-15-opencode-2x-port-review.md`.
-- `claude_code/statusline.py` (`.statusline-ignore`, `742f32b`) is on `main` and pushed, but `arwyl-lite` is still
-  `0.1.27`, so no Claude Code install gets it until a bump to `0.1.28` — the owner's call. `decision-versioning.md`.
+- `arwyl-lite` `0.1.28` (the `.statusline-ignore` statusline change, `742f32b`) is committed but not pushed: a Claude
+  Code install gets it only after a push. `decision-versioning.md`.
 - `secret-capture` is categorically blocked by Claude Code's auto-mode classifier; confirmed working
   under manual mode. Auto-mode-with-allowlist specifically is untested, not known to fail.
   `incident-2026-07-31-secret-capture-auto-mode-block.md`.
