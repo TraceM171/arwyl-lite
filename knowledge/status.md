@@ -10,10 +10,11 @@
 `opencode/package.json` `0.2.0`,
 `arwyl-extras/opencode/package.json` `0.1.1`.
 
-This machine's plugin cache holds `arwyl-lite` `0.1.27` and `arwyl-extras` `0.3.5` (cache directories
-dated 2026-09-09), and its marketplace checkout is still at `866befd` (2026-09-08): it has not refreshed
-since, so `0.1.28` and `0.3.6` have not reached this machine's installs. A cached directory proves a fetch, not exercised behaviour: `arwyl-lite` `0.1.18`–`0.1.28`
-are unverified via the cache path on this machine, only behavioural (the dev-symlink path runs the working
+This machine's plugin cache holds `arwyl-lite` `0.1.28` and `arwyl-extras` `0.3.6`, fetched by a manual
+`/plugin marketplace update` on 2026-12-17 — the marketplace checkout had not moved since 2026-09-08. A cached
+directory proves a fetch, not exercised behaviour: `arwyl-lite` `0.1.18`–`0.1.27` are unverified via the cache
+path on this machine, and `0.1.28` only to the extent that its `reflect` ran from the cache path (2026-12-17);
+otherwise behavioural (the dev-symlink path runs the working
 copy directly regardless, see `conventions/incident-2026-09-02-statusline-unborn-branch-knowledge-repo.md`'s
 Deliberation). `arwyl-extras` changes through `0.2.2` were verified by running the working-copy scripts
 directly, not through the plugin cache path. Of the versions since, `0.3.1`, `0.3.3`, and `0.3.4` are each
@@ -24,7 +25,7 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Recent changes
 
-- **2026-12-17** — `arwyl-extras` `0.3.6`: the shipped `thorough` skill cited moved knowledge files, one by a project-named name; it now cites `arwyl-lite`'s tree by current name. README, `field-study` (plus the no-naming rule), pre-commit and OpenCode comments repointed. `decision-versioning.md`.
+- **2026-12-17** — `arwyl-extras` `0.3.6`: the shipped `thorough` skill cited moved knowledge files, one under a project-named filename; it now cites `arwyl-lite`'s tree by current name. README, `field-study`, pre-commit and OpenCode comments repointed. `decision-versioning.md`.
 - **2026-12-17** — curate: `knowledge/` grouped into three domains (`conventions/`, `extras/`, `opencode-port/`); project names replaced by generic labels across the shared tree, frozen records included (owner's rule). `_basic.md`.
 - **2026-12-17** — Scanned the owner's projects folder for 1.x opencode leftovers (manifest, copied `AGENTS.md`, `.opencode/skills`, `scripts`): none, nothing deleted; the agent-harness consumer's `.opencode/skills` are its own tracked files. `opencode-port/decision-package-install.md`.
 - **2026-12-17** — `arwyl-lite` bumped to `0.1.28` (owner's call) so the `.statusline-ignore` statusline change (`742f32b`) reaches Claude Code installs; pushed. `decision-versioning.md`.
@@ -170,7 +171,9 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Open
 
-- Re-verify `secret-capture` from the actual plugin cache path — `0.3.5` is now cached on this machine, but
+- Marketplace auto-update: this machine's checkout sat at 2026-09-08 through three months of pushes until a
+  manual `/plugin marketplace update` — check its `/plugin` auto-update toggle against `decision-versioning.md`.
+- Re-verify `secret-capture` from the actual plugin cache path — `0.3.6` is now cached on this machine, but
   the `0.2.1`–`0.3.1` changes were only verified against the working copy directly.
 - `thorough`'s still-open items (cross-account resume, write scoping, `max` never run, the cost warning, a
   workflow-based alternative): `extras/decision-thorough-skill.md`, "Consequences accepted".
