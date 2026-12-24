@@ -25,7 +25,7 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Recent changes
 
-- **2026-12-24** — Both status lines: `reflect?` above 8 knowledge files (was 2), `curate?` at 25 changed (was 10) and never within 3 days of a curate. `arwyl-lite` `0.1.30`, OpenCode `0.2.2`; landed, not pushed. `decision-nudge-thresholds.md`.
+- **2026-12-24** — Both status lines: `reflect?` above 8 knowledge files (was 2), `curate?` at 25 changed (was 10) and never within 3 days of a curate. `arwyl-lite` `0.1.30`, OpenCode `0.2.2`; pushed. `decision-nudge-thresholds.md`.
 - **2026-12-17** — Both status bars dropped the 1.x `session +A-D` segment (owner: the repo segments already show it). `arwyl-lite` `0.1.29`, the OpenCode package `0.2.1`; pushed. `opencode-port/decision-opencode-statusline-design.md`.
 - **2026-12-17** — `arwyl-extras` `0.3.6`: the shipped `thorough` skill cited moved knowledge files, one under a project-named filename; it now cites `arwyl-lite`'s tree by current name. README, `field-study`, pre-commit and OpenCode comments repointed. `decision-versioning.md`.
 - **2026-12-17** — curate: `knowledge/` grouped into three domains (`conventions/`, `extras/`, `opencode-port/`); project names replaced by generic labels across the shared tree, frozen records included (owner's rule). `_basic.md`.
