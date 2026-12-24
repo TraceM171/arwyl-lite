@@ -2,7 +2,7 @@
 
 Arwyl Lite is structured knowledge-tree conventions and agent tooling for agent-assisted development: a six-kinds taxonomy (index / status / model / decision / audit / pattern) plus a per-X convention for organizing a project's `knowledge/` tree, packaged as a Claude Code plugin — skills `reflect`, `curate`, `knowledge-org`; a `SessionStart` hook; a status line script — and, for OpenCode 2.x, a plugin package that adds the knowledge-tree contract to every request, registers adapted copies of the same `reflect`/`curate`/`knowledge-org` skills, appends a status-budget note, and (as a TUI half, in every folder) draws a status bar — all from the plugin, nothing written into the project (`decision-multi-tool-integration.md`, `opencode-port/decision-package-install.md`). A sibling plugin, `arwyl-extras` (`arwyl-extras/`), ships capabilities with no knowledge-tree dependency: `handoff`, `secret-capture` and `thorough` on Claude Code, `secret-capture` alone on OpenCode — see `decision-plugin-split.md`.
 
-For current state, see `status.md`. For distribution and design mechanics, see `stack.md`. A choice still in force, and why, is a `decision-*.md` file: the four at this level govern more than one domain; the rest live in the domain they govern.
+For current state, see `status.md`. For distribution and design mechanics, see `stack.md`. A choice still in force, and why, is a `decision-*.md` file: the five at this level govern more than one domain; the rest live in the domain they govern.
 
 ## Subdirectory map
 
@@ -15,6 +15,7 @@ For current state, see `status.md`. For distribution and design mechanics, see `
 | `decision-plugin-split.md` | why `arwyl-extras` is a separate plugin from `arwyl-lite`, and the test that sorts a capability into it |
 | `decision-multi-tool-integration.md` | why each tool gets real adapted copies, not a shared abstraction — and what stays out of the OpenCode port |
 | `decision-mechanism-over-prose.md` | when a rule gets a mechanism instead of more wording — why, and the bar |
+| `decision-nudge-thresholds.md` | when both status lines show `reflect?` and `curate?` — the numbers, why, and what was rejected |
 | `conventions/` | the knowledge-tree conventions and the `arwyl-lite` machinery that delivers and enforces them on Claude Code (rule docs, skills, hooks, status line), with the field studies they came from |
 | `extras/` | `arwyl-extras`' capabilities — `handoff`, `secret-capture`, `thorough` — their scope decisions, evidence, live tests and incidents |
 | `opencode-port/` | the OpenCode integration — the two 2.x packages and their status bar, and the closed 1.x port before them |

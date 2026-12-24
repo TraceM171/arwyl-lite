@@ -18,7 +18,7 @@ Top to bottom (`src/statusbar/format.js` holds the text of every row; muted = la
   repo's row when `knowledge/` is a git repo of its own (no label, as in 1.x; also when the folder is itself a repo —
   the repo scan stops at a root that is one, so `knowledge/` is checked directly, and `.statusline-ignore` still opts
   it out), the counts `4 (100%) · 3 (75%)` (read, then edited, each with its share of the tree; no words), and the
-  `● reflect? (reason)` / `● curate? (dirtiness)` nudges.
+  `● reflect? (reason)` / `● curate? (dirtiness)` nudges (when they show: `../decision-nudge-thresholds.md`).
 - **Clicks:** a repo row opens that repo's changed files with their diffs; the counts row opens the knowledge read and
   edited lists (with a `dirty` marker).
 - **Never shown:** model, context, cost, rate-limit countdown, effort level. Context stays in opencode's own footer and

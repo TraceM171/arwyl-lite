@@ -1,17 +1,17 @@
 # Status — Current State
 
-**As of 2026-12-17.**
+**As of 2026-12-24.**
 
 ## Current version
 
-`arwyl-lite` `0.1.29` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.6`
+`arwyl-lite` `0.1.30` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.6`
 (`arwyl-extras/.claude-plugin/plugin.json`). Both from marketplace `arwyl-lite-marketplace` → GitHub
 `TraceM171/arwyl-lite`, two `source` entries in one `.claude-plugin/marketplace.json`. The OpenCode 2.x packages:
-`opencode/package.json` `0.2.1`,
+`opencode/package.json` `0.2.2`,
 `arwyl-extras/opencode/package.json` `0.1.1`.
 
-This machine's plugin cache holds `arwyl-lite` `0.1.28` and `arwyl-extras` `0.3.6`, fetched by a manual
-`/plugin marketplace update` on 2026-12-17 — the marketplace checkout had not moved since 2026-09-08. A cached
+On 2026-12-17 this machine's plugin cache held `arwyl-lite` `0.1.28` and `arwyl-extras` `0.3.6`, fetched by a manual
+`/plugin marketplace update` that day (`0.1.29` is there too since, seen 2026-12-24) — the marketplace checkout had not moved since 2026-09-08. A cached
 directory proves a fetch, not exercised behaviour: `arwyl-lite` `0.1.18`–`0.1.27` are unverified via the cache
 path on this machine, and `0.1.28` only to the extent that its `reflect` ran from the cache path (2026-12-17);
 otherwise behavioural (the dev-symlink path runs the working
@@ -25,6 +25,7 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Recent changes
 
+- **2026-12-24** — Both status lines: `reflect?` above 8 knowledge files (was 2), `curate?` at 25 changed (was 10) and never within 3 days of a curate. `arwyl-lite` `0.1.30`, OpenCode `0.2.2`; landed, not pushed. `decision-nudge-thresholds.md`.
 - **2026-12-17** — Both status bars dropped the 1.x `session +A-D` segment (owner: the repo segments already show it). `arwyl-lite` `0.1.29`, the OpenCode package `0.2.1`; pushed. `opencode-port/decision-opencode-statusline-design.md`.
 - **2026-12-17** — `arwyl-extras` `0.3.6`: the shipped `thorough` skill cited moved knowledge files, one under a project-named filename; it now cites `arwyl-lite`'s tree by current name. README, `field-study`, pre-commit and OpenCode comments repointed. `decision-versioning.md`.
 - **2026-12-17** — curate: `knowledge/` grouped into three domains (`conventions/`, `extras/`, `opencode-port/`); project names replaced by generic labels across the shared tree, frozen records included (owner's rule). `_basic.md`.
