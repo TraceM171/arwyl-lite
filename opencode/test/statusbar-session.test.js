@@ -108,9 +108,9 @@ test("a curate window hides the edits curate itself makes", () => {
 })
 
 test("the reflect? nudge: dirtiness, edits without any knowledge edit, and activity", () => {
-  const dirty = sum([assistant([edit("knowledge/a.md", 1, 0), edit("knowledge/b.md", 1, 0), edit("knowledge/c.md", 1, 0)])])
-  assert.equal(reflectTrigger(dirty, 5), "dirtiness")
-  assert.equal(reflectTrigger(sum([assistant([edit("knowledge/a.md", 1, 0), edit("knowledge/b.md", 1, 0)])]), 5), undefined) // 2 is not more than 2
+  const knowledgeEdits = (n) => sum([assistant(Array.from({ length: n }, (_, i) => edit(`knowledge/k${i}.md`, 1, 0)))])
+  assert.equal(reflectTrigger(knowledgeEdits(9), 5), "dirtiness")
+  assert.equal(reflectTrigger(knowledgeEdits(8), 5), undefined) // 8 is not more than 8
   const many = sum([assistant(Array.from({ length: 8 }, (_, i) => edit(`src/f${i}.js`, 1, 0)))])
   assert.equal(reflectTrigger(many, 5), "edits")
   const reflected = sum([user("/reflect"), assistant([skillTool("reflect")]), user("go"), assistant(Array.from({ length: 8 }, (_, i) => edit(`src/f${i}.js`, 1, 0)))])

@@ -131,7 +131,7 @@ export function summarize(scan, knowledgeDir) {
 export const EDIT_BUDGET_TRIGGER = 8
 export const TOOL_CALL_ACTIVITY_TRIGGER = 45
 export const ACTIVITY_MINUTES_TRIGGER = 30
-export const DUP_RISK_TRIGGER = 2
+export const DUP_RISK_TRIGGER = 8
 
 /** The reason string for a `reflect?` nudge ("edits", "activity", "dirtiness", joined by "+"), or undefined. */
 export function reflectTrigger(summary, durationMin) {

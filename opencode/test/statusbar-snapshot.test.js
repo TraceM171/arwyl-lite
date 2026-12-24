@@ -72,7 +72,7 @@ test("with knowledge/, the knowledge part appears: counts, files, nudges", async
   assert.deepEqual(k.readFiles, [join(dir, "knowledge/_basic.md")])
   assert.equal(k.editedFiles.length, 3)
   assert.equal(k.dirty.size, 3)
-  assert.equal(k.reflect, "dirtiness")
+  assert.equal(k.reflect, undefined) // 3 dirty files: under the reflect? trigger
   assert.equal(k.curate, false) // 2 files, no marker: under the 15-file trigger
 })
 
@@ -131,13 +131,30 @@ test("curate drift: no marker and a big tree triggers; a committed marker counts
   const k = join(dir, "knowledge")
   assert.equal(countFiles(k), 15)
   assert.deepEqual(await curateDrift(k, 15), { changed: 15, trigger: true })
-  writeFileSync(join(k, "_curated.md"), "2026-12-15T10:00:00Z\n")
+  const stamp = "2026-12-15T10:00:00Z"
+  const threeDaysLater = Date.parse(stamp) + 3 * 24 * 60 * 60 * 1000
+  writeFileSync(join(k, "_curated.md"), stamp + "\n")
   initRepo(dir)
-  assert.deepEqual(await curateDrift(k, 16), { changed: 0, trigger: false })
-  for (let i = 0; i < 10; i++) writeFileSync(join(k, `new${i}.md`), "y")
-  sh(dir, "add", "-A")
-  sh(dir, "commit", "-q", "-m", "ten files")
-  assert.deepEqual(await curateDrift(k, 26), { changed: 10, trigger: true })
+  assert.deepEqual(await curateDrift(k, 16, threeDaysLater), { changed: 0, trigger: false })
+  const commit = (from, to) => {
+    for (let i = from; i < to; i++) writeFileSync(join(k, `new${i}.md`), "y")
+    sh(dir, "add", "-A")
+    sh(dir, "commit", "-q", "-m", "more files")
+  }
+  commit(0, 24)
+  assert.deepEqual(await curateDrift(k, 40, threeDaysLater), { changed: 24, trigger: false })
+  commit(24, 25)
+  assert.deepEqual(await curateDrift(k, 41, threeDaysLater), { changed: 25, trigger: true })
+  // never within 3 days of a curate, however much changed
+  assert.deepEqual(await curateDrift(k, 41, threeDaysLater - 1), { changed: 25, trigger: false })
+  assert.deepEqual(await curateDrift(k, 41, Date.parse(stamp)), { changed: 25, trigger: false })
+  // a marker stamped in the future does not silence the nudge
+  assert.deepEqual(await curateDrift(k, 41, Date.parse(stamp) - 1000), { changed: 25, trigger: true })
+})
+
+test("curate drift: a marker shaped like a timestamp but not a date counts as no marker", async () => {
+  const dir = project({ "knowledge/_curated.md": "2026-99-99T99:99:99Z\n", "knowledge/a.md": "x" })
+  assert.deepEqual(await curateDrift(join(dir, "knowledge"), 15), { changed: 15, trigger: true })
 })
 
 test("curate drift gives no signal outside a git repo when a marker exists", async () => {

@@ -83,18 +83,19 @@ assert.doesNotMatch(plainFrame, SESSION)
 assert.doesNotMatch(plainFrame, WORDS)
 assert.doesNotMatch(plainFrame, /reflect\?|curate\?/)
 
-// 2. A folder with knowledge/: repo, one blank row, then counts and the reflect? nudge (three dirty edits).
-const withKnowledge = project("with-knowledge", { "src/a.js": "one\n", "knowledge/_basic.md": "# i\n", "knowledge/status.md": "# s\n" })
+// 2. A folder with knowledge/: repo, one blank row, then counts and the reflect? nudge (nine dirty edits).
+const eight = Array.from({ length: 8 }, (_, i) => `knowledge/k${i}.md`)
+const withKnowledge = project("with-knowledge", { "src/a.js": "one\n", "knowledge/_basic.md": "# i\n", "knowledge/status.md": "# s\n", ...Object.fromEntries(eight.map((f) => [f, "x\n"])) })
 const messages = [
   { id: "u", type: "user", time: { created: 1 }, text: "go" },
-  step(tool("read", { path: "knowledge/_basic.md" }, "Read file"), edit("knowledge/status.md", 1, 0), edit("knowledge/a.md", 1, 0), edit("knowledge/b.md", 1, 0)),
+  step(tool("read", { path: "knowledge/_basic.md" }, "Read file"), edit("knowledge/status.md", 1, 0), ...eight.map((f) => edit(f, 1, 0))),
 ]
 const knowledgeFrame = await frameOf(fakeCtx(withKnowledge, messages))
 console.log("--- folder with knowledge/ ---\n" + knowledgeFrame)
 const kRows = rowsOf(knowledgeFrame)
 assert.equal(kRows[0], "● main ↑0↓0 +1-0")
 assert.equal(kRows[1], "", "the blank row, between the repo and the knowledge rows")
-assert.equal(kRows[2], "1 (50%) · 3 (100%)")
+assert.equal(kRows[2], "1 (10%) · 9 (90%)")
 assert.equal(kRows[3], "● reflect? (dirtiness)")
 assert.equal(kRows[4], "")
 assert.doesNotMatch(knowledgeFrame, SESSION)

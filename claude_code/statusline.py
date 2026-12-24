@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import hashlib, html, json, os, re, subprocess, sys, tempfile, time
+import calendar, hashlib, html, json, os, re, subprocess, sys, tempfile, time
 
 try:
     data = json.load(sys.stdin)
@@ -435,16 +435,29 @@ def knowledge_activity():
             tool_calls, reflected, len(edited_since_reflect), sorted(read_files), sorted(edited_files),
             edited_since_reflect)
 
+# The reflect? / curate? thresholds; the opencode bar (opencode/src/statusbar/) carries the same numbers.
+# Why these: knowledge/decision-nudge-thresholds.md.
+DUP_RISK_TRIGGER = 8
+CURATE_DRIFT_TRIGGER = 25
+CURATE_MIN_AGE_S = 3 * 24 * 60 * 60
+
 def curate_signal(knowledge_dir, total_files):
     marker_path = os.path.join(knowledge_dir, "_curated.md")
     since_ts = None
+    fresh = False  # curated less than CURATE_MIN_AGE_S ago; a marker stamped in the future is not
     if os.path.isfile(marker_path):
         try:
             content = open(marker_path).read().strip()
         except OSError:
             content = ""
         if re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$", content):
-            since_ts = content
+            try:
+                stamped = calendar.timegm(time.strptime(content, "%Y-%m-%dT%H:%M:%SZ"))
+            except ValueError:  # the right shape, not a date: the same as no marker
+                pass
+            else:
+                since_ts = content
+                fresh = 0 <= time.time() - stamped < CURATE_MIN_AGE_S
     if not since_ts:
         return total_files, total_files >= 15
     # The history query has to run in whatever repo actually tracks knowledge_dir — its own repo
@@ -459,7 +472,7 @@ def curate_signal(knowledge_dir, total_files):
     except Exception:
         return None
     if top.returncode != 0 or not top.stdout.strip():
-        return total_files, total_files >= 15
+        return total_files, total_files >= 15 and not fresh
     repo_root = top.stdout.strip()
     pathspec = os.path.relpath(knowledge_dir, repo_root)
     marker_pathspec = os.path.relpath(marker_path, repo_root)
@@ -490,7 +503,7 @@ def curate_signal(knowledge_dir, total_files):
     if out.returncode != 0:
         return None
     changed = len({l for l in out.stdout.splitlines() if l.strip()})
-    return changed, changed >= 10
+    return changed, changed >= CURATE_DRIFT_TRIGGER and not fresh
 
 repo_paths = find_git_repos(project_dir)
 knowledge_repo_path = os.path.join(project_dir, "knowledge") if project_dir else None
@@ -552,7 +565,7 @@ if kn is not None:
     edits_trigger = n_non_kn_edit >= 8 and n_edit == 0
     activity_trigger = tool_calls >= 45 and duration_min >= 30 and n_edit == 0
     no_capture_trigger = not reflected and (edits_trigger or activity_trigger)
-    dup_risk_trigger = n_edit_since_reflect > 2
+    dup_risk_trigger = n_edit_since_reflect > DUP_RISK_TRIGGER
     cur = curate_signal(knowledge_dir, total_files) if project_dir else None
     curate_trigger = bool(cur and cur[1])
 
