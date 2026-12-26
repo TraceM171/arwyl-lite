@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import calendar, hashlib, html, json, os, re, subprocess, sys, tempfile, time
+from datetime import datetime, timezone
 
 try:
     data = json.load(sys.stdin)
@@ -13,7 +14,7 @@ ITALIC = "\033[3m"
 SEP = f"{DIM} · {RESET}"
 
 # Marks a segment as session-scoped — italic, meaning "resets/changes on a new Claude session"
-# (context %, cost, knowledge read/edit counts, reflect nudge) as opposed to
+# (context %, cost, and the knowledge read/edit counts and reflect nudge, which also restart at a compaction) as opposed to
 # persistent environment/repo state (git branch, model choice, rate limits, curate nudge).
 def italic(s):
     return ITALIC + s.replace(RESET, RESET + ITALIC) + RESET
@@ -346,6 +347,7 @@ def knowledge_activity():
             return None
 
     reflect_cmd_re = re.compile(r"<command-name>/(?:[^<:]+:)?reflect</command-name>")
+    compact_echo_re = re.compile(r"\s*<(?:command-name>/compact\b|local-command-)")
     curate_cmd_re = re.compile(r"<command-name>/(?:[^<:]+:)?curate</command-name>")
     reflect_boundary = -1
     reflected = False
@@ -353,13 +355,30 @@ def knowledge_activity():
     curate_windows = []
     awaiting_curate_boundary = False
     curate_window_start = None
+    # Everything counts from the last compaction: past it the agent knows only a summary, so what it read and
+    # edited before is no longer its own. A curate still running at a compaction keeps its window: the summary,
+    # the /compact echo and the first message after them (usually a resume note) do not close it.
+    count_from = 0
+    compacted_at = None
+    resuming = False
     for line_no, line in enumerate(lines):
         try:
             entry = json.loads(line)
         except Exception:
             continue
+        if not isinstance(entry, dict):
+            continue
         etype = entry.get("type")
+        if etype == "system" and entry.get("subtype") == "compact_boundary":
+            count_from = line_no + 1
+            compacted_at = entry.get("timestamp")
+            reflected = False
+            awaiting_boundary = False
+            resuming = True
+            continue
         if etype == "user":
+            if entry.get("isCompactSummary"):
+                continue
             content = entry.get("message", {}).get("content")
             is_meta = bool(entry.get("isMeta"))
             is_tool_result_only = isinstance(content, list) and content and all(
@@ -367,10 +386,15 @@ def knowledge_activity():
             )
             is_reflect_command = isinstance(content, str) and bool(reflect_cmd_re.search(content))
             is_curate_command = isinstance(content, str) and bool(curate_cmd_re.search(content))
+            is_compact_echo = isinstance(content, str) and bool(compact_echo_re.match(content))
+            resume_note = False
+            if resuming and not is_tool_result_only and not is_meta:
+                resume_note = True
+                resuming = is_compact_echo
             if awaiting_boundary and not is_tool_result_only and not is_meta and not is_reflect_command:
                 reflect_boundary = line_no
                 awaiting_boundary = False
-            if awaiting_curate_boundary and not is_tool_result_only and not is_meta and not is_curate_command:
+            if awaiting_curate_boundary and not is_tool_result_only and not is_meta and not is_curate_command and not resume_note:
                 curate_windows.append((curate_window_start, line_no))
                 awaiting_curate_boundary = False
             if is_reflect_command:
@@ -401,11 +425,13 @@ def knowledge_activity():
     edited_since_reflect = set()
     tool_calls = 0
     for line_no, line in enumerate(lines):
+        if line_no < count_from:
+            continue
         try:
             entry = json.loads(line)
         except Exception:
             continue
-        if entry.get("type") != "assistant":
+        if not isinstance(entry, dict) or entry.get("type") != "assistant":
             continue
         for block in entry.get("message", {}).get("content") or []:
             if not isinstance(block, dict) or block.get("type") != "tool_use":
@@ -433,7 +459,7 @@ def knowledge_activity():
 
     return (knowledge_dir, len(read_files), len(edited_files), total_files, len(non_kn_edited_files),
             tool_calls, reflected, len(edited_since_reflect), sorted(read_files), sorted(edited_files),
-            edited_since_reflect)
+            edited_since_reflect, compacted_at)
 
 # The reflect? / curate? thresholds; the opencode bar (opencode/src/statusbar/) carries the same numbers.
 # Why these: knowledge/decision-nudge-thresholds.md.
@@ -559,9 +585,15 @@ knowledge_repo_str = _render_repo_text(*knowledge_repo_render) if knowledge_repo
 
 kn_str = None
 if kn is not None:
-    knowledge_dir, n_read, n_edit, total_files, n_non_kn_edit, tool_calls, reflected, n_edit_since_reflect, read_files_list, edited_files_list, edited_since_reflect = kn
+    knowledge_dir, n_read, n_edit, total_files, n_non_kn_edit, tool_calls, reflected, n_edit_since_reflect, read_files_list, edited_files_list, edited_since_reflect, compacted_at = kn
 
     duration_min = (data.get("cost", {}).get("total_duration_ms") or 0) / 60000
+    if compacted_at:
+        try:
+            boundary = datetime.fromisoformat(compacted_at.replace("Z", "+00:00"))
+            duration_min = min(duration_min, (datetime.now(timezone.utc) - boundary).total_seconds() / 60)
+        except (AttributeError, TypeError, ValueError):
+            pass  # an unreadable time: keep the session's own duration
     edits_trigger = n_non_kn_edit >= 8 and n_edit == 0
     activity_trigger = tool_calls >= 45 and duration_min >= 30 and n_edit == 0
     no_capture_trigger = not reflected and (edits_trigger or activity_trigger)

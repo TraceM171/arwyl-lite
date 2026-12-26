@@ -60,9 +60,11 @@ export async function computeSnapshot({ directory, messages, sessionCreated, now
 
   if (!hasKnowledge) return { directory, repos }
 
-  const summary = summarize(scanSession(messages, directory), knowledgeDir)
+  const scan = scanSession(messages, directory)
+  const summary = summarize(scan, knowledgeDir)
   const total = memo(fileCounts, knowledgeDir, FILE_COUNT_TTL_MS, now, () => countFiles(knowledgeDir))
-  const durationMin = sessionCreated === undefined ? 0 : (now - sessionCreated) / 60_000
+  const countedFrom = scan.since ?? sessionCreated
+  const durationMin = countedFrom === undefined ? 0 : (now - countedFrom) / 60_000
   const drift = await curateDrift(knowledgeDir, total, now)
   return {
     directory,

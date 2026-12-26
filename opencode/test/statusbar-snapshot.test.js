@@ -76,6 +76,20 @@ test("with knowledge/, the knowledge part appears: counts, files, nudges", async
   assert.equal(k.curate, false) // 2 files, no marker: under the 15-file trigger
 })
 
+test("the activity nudge's half hour is counted from the last compaction", async () => {
+  const dir = project({ "knowledge/_basic.md": "# i", "src/a.js": "x" })
+  const now = Date.now()
+  const at = (min) => computeSnapshot({
+    directory: dir, sessionCreated: now - 120 * 60_000, now,
+    messages: [
+      { id: "c1", type: "compaction", status: "completed", time: { created: now - min * 60_000 } },
+      assistant(...Array.from({ length: 45 }, () => part("read", { path: "src/a.js" }))),
+    ],
+  })
+  assert.equal((await at(5)).knowledge.reflect, undefined)
+  assert.equal((await at(40)).knowledge.reflect, "activity")
+})
+
 test("knowledge/ appearing later shows at the next refresh; nothing about it was cached", async () => {
   const dir = project({ "a.txt": "x" })
   assert.equal("knowledge" in (await computeSnapshot({ directory: dir, messages: [] })), false)

@@ -128,3 +128,51 @@ test("toMillis accepts a number, a Date, a string and an Effect DateTime", () =>
   assert.equal(toMillis(undefined), undefined)
   assert.equal(toMillis("nonsense"), undefined)
 })
+
+// --- compaction: everything counts from the last completed one ---
+const compaction = (status = "completed", created = 5_000) => ({ id: `c${seq++}`, type: "compaction", status, reason: "manual", summary: "s", time: { created } })
+const K = (n, from = 0) => assistant(Array.from({ length: n }, (_, i) => edit(`knowledge/f${from + i}.md`, 1, 0)))
+
+test("reads, edits and activity count from the last completed compaction", () => {
+  const before = [user("go"), assistant([read("knowledge/a.md"), read("knowledge/b.md"), edit("knowledge/a.md", 1, 0), edit("src/x.js", 1, 0)])]
+  const after = [user("resume"), assistant([read("knowledge/b.md")])]
+  const s = sum([...before, compaction(), ...after])
+  assert.deepEqual([...s.readFiles], ["/work/proj/knowledge/b.md"])
+  assert.deepEqual([s.knowledgeEdited.size, s.nonKnowledgeEdits.size, s.dirty.size, s.toolCalls], [0, 0, 0, 1])
+  assert.equal(sum([...before, compaction(), ...after, compaction()]).readFiles.size, 0) // only the last one matters
+  assert.equal(scanSession([...before, compaction("completed", 7_000)], DIR).since, 7_000)
+  assert.equal(scanSession(before, DIR).since, undefined)
+})
+
+test("a compaction that failed or is still running resets nothing", () => {
+  const m = [user("go"), assistant([read("knowledge/a.md"), edit("knowledge/a.md", 1, 0)])]
+  for (const status of ["failed", "running", undefined]) {
+    const s = sum([...m, compaction(status === undefined ? null : status)])
+    assert.deepEqual([s.readFiles.size, s.knowledgeEdited.size, s.dirty.size], [1, 1, 1], String(status))
+  }
+})
+
+test("a reflect before a compaction does not cover the edits after it, resume note or not", () => {
+  for (const note of [[user("resume")], []]) {
+    const s = sum([user("go"), assistant([skillTool("reflect")]), compaction(), ...note, K(9)])
+    assert.equal(s.reflected, false)
+    assert.equal(s.dirty.size, 9)
+    assert.equal(reflectTrigger(s, 0), "dirtiness")
+  }
+})
+
+test("an unreflected stretch loses its nudge at a compaction, and the no-capture nudge can fire again", () => {
+  assert.equal(reflectTrigger(sum([user("go"), K(9)]), 0), "dirtiness")
+  assert.equal(reflectTrigger(sum([user("go"), K(9), compaction()]), 0), undefined)
+  const code = assistant(Array.from({ length: 8 }, (_, i) => edit(`src/f${i}.js`, 1, 0)))
+  assert.equal(reflectTrigger(sum([user("go"), K(1), assistant([skillTool("reflect")]), user("x"), code]), 0), undefined)
+  assert.equal(reflectTrigger(sum([user("go"), K(1), assistant([skillTool("reflect")]), compaction(), user("x"), code]), 0), "edits")
+})
+
+test("a curate still running at a compaction keeps its exemption until the next real message", () => {
+  const head = [user("curate"), assistant([skillTool("curate")]), K(3), compaction(), user("resume the curate"), K(9)]
+  const s = sum(head)
+  assert.deepEqual([s.knowledgeEdited.size, s.dirty.size], [9, 0])
+  assert.equal(sum([...head, user("now this"), K(2, 20)]).dirty.size, 2)
+  assert.equal(sum([user("curate"), assistant([skillTool("curate")]), user("thanks"), compaction(), user("resume"), K(4)]).dirty.size, 4) // it had ended
+})

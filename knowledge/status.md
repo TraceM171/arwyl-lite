@@ -4,10 +4,10 @@
 
 ## Current version
 
-`arwyl-lite` `0.1.31` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.6`
+`arwyl-lite` `0.1.32` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.6`
 (`arwyl-extras/.claude-plugin/plugin.json`). Both from marketplace `arwyl-lite-marketplace` → GitHub
 `TraceM171/arwyl-lite`, two `source` entries in one `.claude-plugin/marketplace.json`. The OpenCode 2.x packages:
-`opencode/package.json` `0.2.3`,
+`opencode/package.json` `0.2.4`,
 `arwyl-extras/opencode/package.json` `0.1.1`.
 
 On 2026-12-17 this machine's plugin cache held `arwyl-lite` `0.1.28` and `arwyl-extras` `0.3.6`, fetched by a manual
@@ -25,6 +25,7 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Recent changes
 
+- **2026-12-26** — Both status lines count knowledge reads, edits and `reflect?` from the last completed compaction, not the whole session. `arwyl-lite` `0.1.32`, OpenCode `0.2.4`. `decision-nudge-thresholds.md`.
 - **2026-12-26** — `curate` prunes `status.md` and scripts its index check; `reflect`/`curate` follow a standing commit rule; decision premises are checked or marked. `arwyl-lite` `0.1.31`, OpenCode `0.2.3`. `conventions/audit-2026-12-26-field-study-rule-gaps.md`.
 - **2026-12-24** — Both status lines: `reflect?` above 8 knowledge files (was 2), `curate?` at 25 changed (was 10) and never within 3 days of a curate. `arwyl-lite` `0.1.30`, OpenCode `0.2.2`; pushed. `decision-nudge-thresholds.md`.
 - **2026-12-17** — Both status bars dropped the 1.x `session +A-D` segment (owner: the repo segments already show it). `arwyl-lite` `0.1.29`, the OpenCode package `0.2.1`; pushed. `opencode-port/decision-opencode-statusline-design.md`.

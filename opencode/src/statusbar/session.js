@@ -56,6 +56,10 @@ function touchesOf(part, directory) {
  * curate windows are measured in (a port of statusline.py's `reflect_boundary` / `curate_windows`): a skill run
  * opens a window that only the next real *user* message closes, so the skill's own edits are not counted as dirt. A
  * synthetic message (a subagent report, a background notice) must not close it.
+ *
+ * Everything counts from the last *completed* compaction: past it the agent knows only a summary, so what it read and
+ * edited before is no longer its own. A curate still running at a compaction keeps its window: the first user message
+ * after one is usually the agent's own resume note, stored like any other, and does not close it.
  * @param {readonly any[]} messages
  * @param {string} directory the folder relative paths are resolved against
  */
@@ -66,15 +70,28 @@ export function scanSession(messages, directory) {
   const curateWindows = []
   let awaitingCurate = false
   let curateStart = -1
+  let start = 0
+  let since
+  let resuming = false
   messages.forEach((m, idx) => {
+    if (m.type === "compaction" && m.status === "completed") {
+      start = idx + 1
+      since = toMillis(m.time?.created)
+      reflected = false
+      awaitingReflect = false
+      resuming = true
+      return
+    }
     const isUser = m.type === "user"
+    const resumeNote = isUser && resuming
+    if (isUser) resuming = false
     const reflectCmd = isUser && slash(m.text, "reflect")
     const curateCmd = isUser && slash(m.text, "curate")
     if (awaitingReflect && isUser && !reflectCmd) {
       reflectBoundary = idx
       awaitingReflect = false
     }
-    if (awaitingCurate && isUser && !curateCmd) {
+    if (awaitingCurate && isUser && !curateCmd && !resumeNote) {
       curateWindows.push([curateStart, idx])
       awaitingCurate = false
     }
@@ -93,14 +110,14 @@ export function scanSession(messages, directory) {
   const touches = []
   let toolCalls = 0
   messages.forEach((m, idx) => {
-    if (m.type !== "assistant") return
+    if (idx < start || m.type !== "assistant") return
     for (const part of m.content ?? []) {
       const found = touchesOf(part, directory)
       if (found.length > 0) toolCalls++
       for (const t of found) touches.push({ ...t, idx })
     }
   })
-  return { touches, toolCalls, reflected, reflectBoundary, curateWindows }
+  return { touches, toolCalls, reflected, reflectBoundary, curateWindows, since }
 }
 
 /**
