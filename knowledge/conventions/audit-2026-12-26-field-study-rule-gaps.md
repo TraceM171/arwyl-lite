@@ -24,4 +24,15 @@ knowledge edit every time.
 
 The index script, taken from the shipped text of both copies, was run on three real trees and a synthetic one (missing index,
 space in a name, empty folder, no tree): one hit, the known one. It matches names as text, so a file named only as another
-folder's (`../build/model.md`) passes. The 80 package tests pass. **No model has run the changed skills yet.**
+folder's (`../build/model.md`) passes. The 80 package tests pass.
+
+**One real run** of the changed OpenCode `curate` (DeepSeek, a copy of the same consumer's tree, prompt "curate", $0.22):
+- Pruned 126 entries to 22, all from the last nine days. Every removed entry's record exists and is indexed; it dropped same-week entries
+  that later ones had overtaken.
+- Ran the index script, added the one missing line, and cut branch heads and counts out of the top index.
+- Found no commit rule, so it left the work uncommitted and asked.
+- **Limits:** the folder names gave the test away, and its reasoning guessed at planted faults and hidden grading, so ordinary runs may be less
+  diligent. The run was interrupted by the test rig and resumed. Untested: `reflect`, the premise rule, a project that has a commit rule, and
+  the Claude Code copies.
+- **Seen, older than this change:** it edited two dated records of the same day to remove "pending" lines. `curate` asks for both that and
+  leaving closed records alone.
