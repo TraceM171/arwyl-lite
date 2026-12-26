@@ -87,6 +87,24 @@ Read every file and check it against each rule, not just the ones that seem obvi
 
   Fix **every** group the sweep reports, not just the largest — the one you did not notice is the one that makes the tree's naming look arbitrary to the next reader. Dates come from `git log --diff-filter=A --format=%ad --date=short -- <file> | tail -1`, not from guessing.
 - **`_basic.md` coverage** — does every directory (top level, every domain, `.local/`) have one, and does it accurately list what's in the directory and the recommended read order?
+
+  **Whether every file is listed is mechanical — run it, do not check it by eye.** It prints each file its directory's `_basic.md` does not name:
+
+  ```sh
+  for d in knowledge knowledge/*/ knowledge/.local/; do
+    d=${d%/}; [ -d "$d" ] || continue
+    [ -f "$d/_basic.md" ] || { echo "$d: no _basic.md"; continue; }
+    for f in "$d"/*.md; do
+      n=$(basename "$f")
+      case "$n" in _basic.md|_curated.md|'*.md') continue ;; esac
+      grep -qF -- "$n" "$d/_basic.md" || echo "$f: not in its index"
+    done
+  done
+  ```
+
+  Add an index line for every file it reports, unless the index already covers it by a pattern it spells out (`audit-2026-*`). The script says nothing about whether a description is still true; that part is still yours to read.
+
+  **An index that carries state** — branch heads, commit ids, counts, "next step" — is the other half of this check. Move the state to `status.md` or the plan file and leave a pointer.
 - **Mega-files** — any file that can't be summarized in one sentence, or that clearly bundles unrelated topics, is a split candidate. **Do not let a file's title do the summarizing** — "AFFiNE setup" reads like one topic while the file holds a deploy recipe, an admin pattern, and a root-cause analysis. Test against the *index's own description* of the file: if the `_basic.md` entry needs "X + Y + Z" or a comma-separated list of five things to describe it, that is the split list, already written for you. Length is a hint, not the test: past ~300 lines, look harder; past ~500, assume it splits until proven otherwise.
 
   **This heuristic applies to *living* files only** — models, patterns, indexes, `status.md`, decisions. It does **not** apply to a closed dated record. The failure mode the mega-file rule exists to prevent is the file that *grows by appending*, and that cannot happen to an append-only file that is already closed: nothing more will be added to it. Splitting one rewrites frozen history for navigability, which the append-only rule elsewhere tells you not to do. A 700-line `deploy-2026-06-*.md` is not a defect — if it is hard to navigate, add headings. Say so explicitly in the step 8 report when you leave a large dated file alone, so the next pass does not re-litigate it from scratch.
@@ -102,6 +120,7 @@ Read every file and check it against each rule, not just the ones that seem obvi
 - **Stale content** — status claims that no longer match reality, dead links, references to removed files or domains.
 - **Resolved open questions.** A model or decision file that poses a choice ("host agent vs container — decide at build time", "TBD", "to be confirmed") when another file already records the answer. Grep the tree for `TBD`, `to be decided`, `at build time`, `vs\.`, `TODO` and check each against the per-X files and `status.md`. This is a knowledge-to-knowledge contradiction — resolvable from existing knowledge, so **fix it**, don't just flag it. It is the most common form of quiet rot: the question was answered and nobody went back.
 - **`status.md` hygiene** — every "recent changes" entry is ≤300 characters and ends with a link (`KNOWLEDGE_ORG.md`'s hard budget — count it, newlines collapsed to spaces; do not eyeball line counts); entries are strictly newest-first; the Open section holds only atomic one-line pointers. Over-long entries: move the narrative to its real home and cut the entry to a line + link.
+- **`status.md` pruning** — "Recent changes" is a window on what changed lately, not the project's history, and curate is the only step that removes entries. Remove those a session starting today no longer needs. There is no fixed age or count: judge each by whether it still explains the current state or work in progress. Before removing one, check that the record it points to exists and is listed in its domain's `_basic.md`, and add the line if it is not. An entry whose fact is recorded nowhere else stays until it is. Leave no summary of what was removed; git keeps it. Give the number removed in the step 8 report.
 - **Open/backlog scope** — does `status.md` (or a domain's own backlog) hold an entry that has an internal order/dependency, spans more than one domain, or has grown past ~5–7 items? Per `KNOWLEDGE_ORG.md`'s "Open entries are pointers, not plans", that belongs in `phases.md`/`<domain>/plan.md`, not inline. Two more checks, from a field study where a fresh pass missed both while touching the exact files:
   - **A `<domain>/plan.md` whose scope is actually cross-domain** — its phases or driving decisions land in more than one domain → it belongs at top-level `phases.md`. Look at its outbound links: mostly-cross-domain means wrong home. The feature it delivers "belonging" to that domain is not the test.
   - **A reserved `phases.md`/`<domain>/plan.md` name holding a non-plan** — a completed build record, a closed audit. Convert it per `KNOWLEDGE_ORG.md`'s plan-completion rule (`git mv` to a dated `audit-`/`deploy-` in the owning domain; free the name). A squatting finished plan is precisely what forces the next plan to misfile.
@@ -139,7 +158,12 @@ Deciding *what* to restructure — which files move, merge, split, or get delete
 
 ### 6. Commit and Push the Audit (if applicable)
 
-Same as reflect: if the knowledge directory is a separate repo, ask the user whether to commit and push the changes before finishing. If it's part of the project repo, follow the project's normal commit conventions and only commit if asked. Do **not** include `_curated.md` in this commit — the marker isn't stamped yet (step 7).
+Same as reflect. If the knowledge directory is a separate repo: look first for a standing rule on committing knowledge, in the files this project makes mandatory (`_basic.md`, `.local/`, a workflow or conventions file).
+
+- **A rule exists** — follow it without asking. A rule that covers committing does not cover pushing unless it says so.
+- **No rule** — ask the user whether to commit and push. If the answer is meant to hold from now on, record it where such rules live, so the next run does not ask again.
+
+If it's part of the project repo, follow the project's normal commit conventions and only commit if asked. Do **not** include `_curated.md` in this commit — the marker isn't stamped yet (step 7).
 
 ### 7. Stamp the Curate Marker
 

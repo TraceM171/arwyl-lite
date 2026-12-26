@@ -66,7 +66,10 @@ For each piece of learned information:
 
 ### 4. Commit and Push (if applicable)
 
-If the knowledge directory is a separate repo (not in the project repo), ask the user whether they want to commit and push the changes before finishing.
+This step applies if the knowledge directory is a separate repo (not in the project repo). Look first for a standing rule on committing knowledge, in the files this project makes mandatory (`_basic.md`, `.local/`, a workflow or conventions file).
+
+- **A rule exists** — follow it without asking. A rule that covers committing does not cover pushing unless it says so.
+- **No rule** — ask the user whether to commit and push. If the answer is meant to hold from now on, record it where such rules live, so the next run does not ask again.
 
 ### 5. Report Summary
 

@@ -104,6 +104,7 @@ Rules for decision files:
 
 - **State the reasoning that is *currently* load-bearing**, not the history of how you got there. When a price changes or an assumption dies, edit the line. The dated audits keep the archaeology.
 - **Values that the decision turns on** (a price, a limit, a version) are stated here in their current form. If a later investigation corrects one, edit it here — do not leave the live value readable only inside a dated correction file.
+- **A premise about a tool, library or platform is checked before the decision rests on it** — in its documentation, its source, or by a run — and the line says which. One that was not checked is marked `(unchecked)`, with what would check it. Later work treats a decision file as settled and builds on it, so an unmarked guess ("the generated object cannot be public") becomes a rule nobody questions.
 - **`Status:`** is one of:
   - `OPEN — <what's blocking it>` — the choice is identified but not made. This is where an undecided question lives, so it never has to sit in a model as "TBD".
   - `ACTIVE since <date>` — in force. Add `(reaffirmed <date>)` when a re-examination upheld it; that record is what stops the same question being re-litigated from scratch.
@@ -312,6 +313,8 @@ What does *not* go in a status entry, ever: root cause, evidence, what was tried
 If you cannot say it in 300 characters, the record is missing — go write it, then link to it. A status entry that has grown into a paragraph is a sign the fact was captured in the wrong place, not that `status.md` needed a bigger entry.
 
 **Ordering:** newest first, strictly. An entry inserted out of order is invisible — readers scan until the dates stop being new and stop there.
+
+**Old entries leave.** The section is a window on recent change, not a log: `curate` removes entries that no longer matter to a session starting today, once their records are in an index. Nothing else removes them.
 
 This matters most for facts captured live, mid-task, rather than during a dedicated `reflect`/`curate` pass — see `AGENTS.md`'s "Capture as you go" for the live-capture discipline this enables.
 
