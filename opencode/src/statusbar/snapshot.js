@@ -4,7 +4,7 @@
 import { join, relative } from "node:path"
 import { findGitRepos, gitStatus, isListableRepo } from "./git.js"
 import { countFiles, curateDrift, isDirectory } from "./knowledge.js"
-import { reflectTrigger, scanSession, summarize } from "./session.js"
+import { knowledgeActivity } from "./session.js"
 
 const REPO_LIST_TTL_MS = 20_000
 const FILE_COUNT_TTL_MS = 15_000
@@ -28,7 +28,7 @@ export function clearCaches() {
 
 /**
  * @typedef {{path: string, status: import("./git.js").GitStatus}} RepoState
- * @typedef {{dir: string, total: number, repo?: RepoState, readFiles: string[], editedFiles: string[], dirty: ReadonlySet<string>, reflect?: string, curate: boolean}} KnowledgeState
+ * @typedef {{dir: string, total: number, repo?: RepoState, readFiles: string[], editedFiles: string[], curate: boolean}} KnowledgeState
  * @typedef {{directory: string, repos: Array<RepoState & {label: string}>, knowledge?: KnowledgeState}} Snapshot
  */
 
@@ -36,11 +36,10 @@ export function clearCaches() {
  * @param {object} input
  * @param {string} input.directory the folder opencode was opened in
  * @param {readonly any[]} input.messages the viewed session's stored messages
- * @param {number} [input.sessionCreated] epoch ms the session was created (for the "activity" nudge)
  * @param {number} [input.now]
  * @returns {Promise<Snapshot>}
  */
-export async function computeSnapshot({ directory, messages, sessionCreated, now = Date.now() }) {
+export async function computeSnapshot({ directory, messages, now = Date.now() }) {
   // `knowledge/` is decided on every refresh, so a folder that gains one shows its knowledge part at the next tick.
   const knowledgeDir = join(directory, "knowledge")
   const hasKnowledge = isDirectory(knowledgeDir)
@@ -60,11 +59,8 @@ export async function computeSnapshot({ directory, messages, sessionCreated, now
 
   if (!hasKnowledge) return { directory, repos }
 
-  const scan = scanSession(messages, directory)
-  const summary = summarize(scan, knowledgeDir)
+  const activity = knowledgeActivity(messages, directory, knowledgeDir)
   const total = memo(fileCounts, knowledgeDir, FILE_COUNT_TTL_MS, now, () => countFiles(knowledgeDir))
-  const countedFrom = scan.since ?? sessionCreated
-  const durationMin = countedFrom === undefined ? 0 : (now - countedFrom) / 60_000
   const drift = await curateDrift(knowledgeDir, total, now)
   return {
     directory,
@@ -73,10 +69,8 @@ export async function computeSnapshot({ directory, messages, sessionCreated, now
       dir: knowledgeDir,
       total,
       repo: knowledgeRepo,
-      readFiles: [...summary.readFiles].sort(),
-      editedFiles: [...summary.knowledgeEdited].sort(),
-      dirty: summary.dirty,
-      reflect: reflectTrigger(summary, durationMin),
+      readFiles: [...activity.readFiles].sort(),
+      editedFiles: [...activity.editedFiles].sort(),
       curate: Boolean(drift?.trigger),
     },
   }

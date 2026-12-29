@@ -53,7 +53,7 @@ export function knowledgeCountParts(readCount, editedCount, total) {
 }
 
 /**
- * A nudge row, `● reflect? (dirtiness)`: the dot in the warning colour, the name in the normal one, the reason muted.
+ * A nudge row, `● curate? (dirtiness)`: the dot in the warning colour, the name in the normal one, the reason muted.
  * @param {string} name
  * @param {string} reason
  * @returns {Part[]}

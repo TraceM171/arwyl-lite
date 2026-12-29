@@ -22,13 +22,10 @@ test("the counts row fits for the worst realistic counts", () => {
   }
 })
 
-test("a nudge row fits with every reason reflect can give", () => {
-  // The reasons reflectTrigger joins with "+": edits and activity need no knowledge edits, dirtiness needs some.
-  for (const reason of ["edits", "activity", "dirtiness", "edits+activity", "edits+activity+dirtiness"]) {
-    for (const name of ["reflect", "curate"]) fits(rowText(nudgeParts(name, reason)))
-  }
-  assert.equal(rowText(nudgeParts("reflect", "dirtiness")), "● reflect? (dirtiness)")
-  assert.deepEqual(nudgeParts("reflect", "edits").map(([, tone]) => tone), ["warning", "value", "label"])
+test("the nudge row fits, in its three tones", () => {
+  fits(rowText(nudgeParts("curate", "dirtiness")))
+  assert.equal(rowText(nudgeParts("curate", "dirtiness")), "● curate? (dirtiness)")
+  assert.deepEqual(nudgeParts("curate", "dirtiness").map(([, tone]) => tone), ["warning", "value", "label"])
 })
 
 const status = (extra = {}) => ({ ok: true, branch: "main", ins: 0, del: 0, ahead: 0, behind: 0, ...extra })

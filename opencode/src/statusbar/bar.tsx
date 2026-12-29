@@ -7,7 +7,6 @@ import { relative } from "node:path"
 import { createEffect, createSignal, For, on, onCleanup, onMount, Show, type JSX } from "solid-js"
 import { gitParts, knowledgeCountParts, nudgeParts } from "./format.js"
 import { gitDiffPatches, gitFileStats, truncateDiffLines } from "./git.js"
-import { toMillis } from "./session.js"
 import { computeSnapshot } from "./snapshot.js"
 
 const REFRESH_MS = 3000
@@ -111,9 +110,9 @@ function ChangedFiles(props: { c: Palette; rows: Row[]; empty: string; height: n
   )
 }
 
-function KnowledgeFiles(props: { c: Palette; dir: string; read: string[]; edited: string[]; dirty: ReadonlySet<string>; height: number }) {
+function KnowledgeFiles(props: { c: Palette; dir: string; read: string[]; edited: string[]; height: number }) {
   const rel = (p: string) => relative(props.dir, p)
-  const list = (title: string, files: string[], flag?: ReadonlySet<string>) => (
+  const list = (title: string, files: string[]) => (
     <box flexDirection="column" gap={0}>
       <text>
         <span style={{ fg: props.c.text }}>{title}</span>
@@ -130,7 +129,6 @@ function KnowledgeFiles(props: { c: Palette; dir: string; read: string[]; edited
           {(p) => (
             <text>
               <span style={{ fg: props.c.text }}>{rel(p)}</span>
-              <span style={{ fg: props.c.warning }}>{flag?.has(p) ? "  dirty" : ""}</span>
             </text>
           )}
         </For>
@@ -141,7 +139,7 @@ function KnowledgeFiles(props: { c: Palette; dir: string; read: string[]; edited
     <scrollbox scrollY height={props.height} contentOptions={{ flexDirection: "column" }}>
       {list("Read", props.read)}
       <text>{" "}</text>
-      {list("Edited", props.edited, props.dirty)}
+      {list("Edited", props.edited)}
     </scrollbox>
   )
 }
@@ -161,7 +159,6 @@ export function Bar(props: { ctx: Context; sessionID: string }) {
       const result = await computeSnapshot({
         directory,
         messages: ctx.data.session.message.list(sid) ?? [],
-        sessionCreated: toMillis(ctx.data.session.get(sid)?.time?.created),
       })
       lastSnapshot.set(`${directory}\0${sid}`, result)
       setSnap(result)
@@ -204,7 +201,7 @@ export function Bar(props: { ctx: Context; sessionID: string }) {
   const openKnowledge = () => {
     const k = snap()?.knowledge
     if (!k) return
-    openSized(() => <KnowledgeFiles c={c} dir={k.dir} read={k.readFiles} edited={k.editedFiles} dirty={k.dirty} height={height()} />)
+    openSized(() => <KnowledgeFiles c={c} dir={k.dir} read={k.readFiles} edited={k.editedFiles} height={height()} />)
   }
 
   // --- rows (snap() is read at each JSX position so Solid tracks it) ---
@@ -220,7 +217,7 @@ export function Bar(props: { ctx: Context; sessionID: string }) {
   )
 
   // The 1.x bar without its session row: one row per repo, then — only with a knowledge/ — the knowledge repo, the
-  // read/edited counts and the reflect? / curate? nudges, set apart by a blank row when a repo row is above them.
+  // read/edited counts and the curate? nudge, set apart by a blank row when a repo row is above them.
   return (
     <box flexDirection="column" gap={0}>
       <For each={snap()?.repos ?? []}>{(r) => gitLine(r.status, r.label, () => void openRepo(r.path))}</For>
@@ -235,9 +232,6 @@ export function Bar(props: { ctx: Context; sessionID: string }) {
             <text onMouseUp={openKnowledge} wrapMode="none" truncate>
               {spans(knowledgeCountParts(k().readFiles.length, k().editedFiles.length, k().total))}
             </text>
-            <Show when={k().reflect}>
-              {(reason: () => string) => <text wrapMode="none" truncate>{spans(nudgeParts("reflect", reason()))}</text>}
-            </Show>
             <Show when={k().curate}>
               <text wrapMode="none" truncate>{spans(nudgeParts("curate", "dirtiness"))}</text>
             </Show>

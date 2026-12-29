@@ -1,17 +1,17 @@
 ---
 name: reflect
-description: Collect everything learned during the current session and update knowledge accordingly. Use when the user says "reflect" or asks to "capture what we've learned".
+description: Collect everything learned during the current session and update knowledge accordingly. Use when the user says "reflect" or asks to "capture what we've learned", and before you compact the conversation.
 ---
 
 # Reflect Skill
 
-Use this skill when the user says "reflect" or asks to "capture what we've learned" or similar requests to summarize and persist session knowledge.
+Use this skill when the user says "reflect" or asks to "capture what we've learned" or similar requests to summarize and persist session knowledge. Use it too, unasked, before you compact the conversation: after the compaction only a summary is left to reflect on.
 
 ## When Invoked
 
-The user wants the agent to collect everything learned during the current session and update the knowledge base accordingly.
+The goal is to collect everything learned during the current session and update the knowledge base accordingly.
 
-Knowledge should already be captured inline as work happens, per AGENTS.md's "Capture as you go" — reflect is the end-of-session safety net for whatever didn't get written down live, not the primary capture mechanism. It's typically run once, near the end of a session, not after every few edits. A pass that finds little or nothing *new* to add is the expected steady state — but that's a separate question from whether what was already written live is duplicated or misfiled. Check both; don't let "everything was already captured" skip the audit in step 1 below.
+Knowledge should already be captured inline as work happens, per AGENTS.md's "Capture as you go" — reflect is the safety net for whatever didn't get written down live, not the primary capture mechanism. It's typically run once per stretch of work, before a compaction or near the end of a session, not after every few edits. A pass that finds little or nothing *new* to add is the expected steady state — but that's a separate question from whether what was already written live is duplicated or misfiled. Check both; don't let "everything was already captured" skip the audit in step 1 below.
 
 ## Workflow
 
@@ -69,11 +69,11 @@ For each piece of learned information:
 This step applies if the knowledge directory is a separate repo (not in the project repo). Look first for a standing rule on committing knowledge, in the files this project makes mandatory (`_basic.md`, `.local/`, a workflow or conventions file).
 
 - **A rule exists** — follow it without asking. A rule that covers committing does not cover pushing unless it says so.
-- **No rule** — ask the user whether to commit and push. If the answer is meant to hold from now on, record it where such rules live, so the next run does not ask again.
+- **No rule** — ask the user whether to commit and push, except in a pass that comes before a compaction: there, leave the changes uncommitted, say so in the summary, and go on. If the answer is meant to hold from now on, record it where such rules live, so the next run does not ask again.
 
 ### 5. Report Summary
 
-After updating knowledge, provide a brief summary:
+After updating knowledge, provide a brief summary. In a pass that comes before a compaction, one line is enough; then go on with the compaction instead of stopping.
 - Any duplication/misfiling found and fixed in step 1's session-scoped audit
 - What new information was captured
 - Where it was stored

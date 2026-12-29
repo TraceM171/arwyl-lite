@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import calendar, hashlib, html, json, os, re, subprocess, sys, tempfile, time
-from datetime import datetime, timezone
 
 try:
     data = json.load(sys.stdin)
@@ -14,7 +13,7 @@ ITALIC = "\033[3m"
 SEP = f"{DIM} · {RESET}"
 
 # Marks a segment as session-scoped — italic, meaning "resets/changes on a new Claude session"
-# (context %, cost, and the knowledge read/edit counts and reflect nudge, which also restart at a compaction) as opposed to
+# (context %, cost, and the knowledge read/edit counts, which also restart at a compaction) as opposed to
 # persistent environment/repo state (git branch, model choice, rate limits, curate nudge).
 def italic(s):
     return ITALIC + s.replace(RESET, RESET + ITALIC) + RESET
@@ -109,8 +108,6 @@ PAGE_SHELL = """<!doctype html>
   .path {{ background: #f2f2f2; padding: 0.1rem 0.4rem; border-radius: 4px;
            font-family: ui-monospace, monospace; font-size: 0.85rem; }}
   .stat {{ font-family: ui-monospace, monospace; font-size: 0.85rem; color: #888; white-space: nowrap; }}
-  .dirty-badge {{ font-size: 0.75rem; font-weight: 600; color: #9a6700; background: #fff8c5;
-                   padding: 0.05rem 0.45rem; border-radius: 4px; white-space: nowrap; }}
   .empty {{ color: #888; font-style: italic; }}
   summary {{ display: flex; justify-content: space-between; gap: 1rem; cursor: pointer; }}
   summary::marker {{ color: #888; }}
@@ -128,7 +125,6 @@ PAGE_SHELL = """<!doctype html>
     .d-del {{ color: #ff9492; background: #4a1210; }}
     .d-hunk {{ color: #c297ff; }}
     .d-ctx {{ color: #9198a1; }}
-    .dirty-badge {{ color: #f2cc60; background: #3d3410; }}
   }}
 </style></head>
 <body>
@@ -171,10 +167,7 @@ def _list_html(rows):
         return '<p class="empty">none</p>'
     lis = []
     for path, stat, diff_text in rows:
-        if stat == "dirty":  # sentinel: edited-since-last-reflect indicator, not a +/- diffstat
-            stat_html = '<span class="dirty-badge">dirty</span>'
-        else:
-            stat_html = f'<span class="stat">{stat}</span>' if stat else ""
+        stat_html = f'<span class="stat">{stat}</span>' if stat else ""
         if diff_text:
             lis.append(
                 f'<li><details><summary><span class="path">{path}</span>{stat_html}</summary>'
@@ -346,124 +339,43 @@ def knowledge_activity():
         except OSError:
             return None
 
-    reflect_cmd_re = re.compile(r"<command-name>/(?:[^<:]+:)?reflect</command-name>")
-    compact_echo_re = re.compile(r"\s*<(?:command-name>/compact\b|local-command-)")
-    curate_cmd_re = re.compile(r"<command-name>/(?:[^<:]+:)?curate</command-name>")
-    reflect_boundary = -1
-    reflected = False
-    awaiting_boundary = False
-    curate_windows = []
-    awaiting_curate_boundary = False
-    curate_window_start = None
-    # Everything counts from the last compaction: past it the agent knows only a summary, so what it read and
-    # edited before is no longer its own. A curate still running at a compaction keeps its window: the summary,
-    # the /compact echo and the first message after them (usually a resume note) do not close it.
-    count_from = 0
-    compacted_at = None
-    resuming = False
-    for line_no, line in enumerate(lines):
+    # The counts start at the last compaction: past it the agent knows only a summary, so what it read and edited
+    # before is no longer its own.
+    entries = []
+    for line in lines:
         try:
             entry = json.loads(line)
         except Exception:
             continue
         if not isinstance(entry, dict):
             continue
-        etype = entry.get("type")
-        if etype == "system" and entry.get("subtype") == "compact_boundary":
-            count_from = line_no + 1
-            compacted_at = entry.get("timestamp")
-            reflected = False
-            awaiting_boundary = False
-            resuming = True
-            continue
-        if etype == "user":
-            if entry.get("isCompactSummary"):
-                continue
-            content = entry.get("message", {}).get("content")
-            is_meta = bool(entry.get("isMeta"))
-            is_tool_result_only = isinstance(content, list) and content and all(
-                isinstance(b, dict) and b.get("type") == "tool_result" for b in content
-            )
-            is_reflect_command = isinstance(content, str) and bool(reflect_cmd_re.search(content))
-            is_curate_command = isinstance(content, str) and bool(curate_cmd_re.search(content))
-            is_compact_echo = isinstance(content, str) and bool(compact_echo_re.match(content))
-            resume_note = False
-            if resuming and not is_tool_result_only and not is_meta:
-                resume_note = True
-                resuming = is_compact_echo
-            if awaiting_boundary and not is_tool_result_only and not is_meta and not is_reflect_command:
-                reflect_boundary = line_no
-                awaiting_boundary = False
-            if awaiting_curate_boundary and not is_tool_result_only and not is_meta and not is_curate_command and not resume_note:
-                curate_windows.append((curate_window_start, line_no))
-                awaiting_curate_boundary = False
-            if is_reflect_command:
-                reflected = True
-                awaiting_boundary = True
-            if is_curate_command:
-                curate_window_start = line_no
-                awaiting_curate_boundary = True
-            continue
-        if etype != "assistant":
-            continue
-        for block in entry.get("message", {}).get("content") or []:
-            if isinstance(block, dict) and block.get("type") == "tool_use" and block.get("name") == "Skill":
-                skill_name = (block.get("input") or {}).get("skill") or ""
-                tail = skill_name.rsplit(":", 1)[-1]
-                if tail == "reflect":
-                    reflected = True
-                    awaiting_boundary = True
-                elif tail == "curate":
-                    curate_window_start = line_no
-                    awaiting_curate_boundary = True
-    if awaiting_boundary:
-        reflect_boundary = len(lines)
-    if awaiting_curate_boundary:
-        curate_windows.append((curate_window_start, len(lines)))
+        if entry.get("type") == "system" and entry.get("subtype") == "compact_boundary":
+            entries = []
+        elif entry.get("type") == "assistant":
+            entries.append(entry)
 
-    read_files, edited_files, non_kn_edited_files = set(), set(), set()
-    edited_since_reflect = set()
-    tool_calls = 0
-    for line_no, line in enumerate(lines):
-        if line_no < count_from:
-            continue
-        try:
-            entry = json.loads(line)
-        except Exception:
-            continue
-        if not isinstance(entry, dict) or entry.get("type") != "assistant":
-            continue
+    read_files, edited_files = set(), set()
+    for entry in entries:
         for block in entry.get("message", {}).get("content") or []:
             if not isinstance(block, dict) or block.get("type") != "tool_use":
                 continue
-            tool_calls += 1
             name = block.get("name")
             inp = block.get("input") or {}
             fp = inp.get("file_path") or inp.get("notebook_path")
-            if not fp:
+            if not fp or not fp.startswith(knowledge_root):
                 continue
-            if fp.startswith(knowledge_root):
-                if name == "Read":
-                    read_files.add(fp)
-                elif name in ("Edit", "Write", "NotebookEdit"):
-                    edited_files.add(fp)
-                    in_curate_window = any(s <= line_no <= e for s, e in curate_windows)
-                    if line_no > reflect_boundary and not in_curate_window:
-                        edited_since_reflect.add(fp)
+            if name == "Read":
+                read_files.add(fp)
             elif name in ("Edit", "Write", "NotebookEdit"):
-                non_kn_edited_files.add(fp)
+                edited_files.add(fp)
 
     read_files = {p for p in read_files if os.path.isfile(p)}
     edited_files = {p for p in edited_files if os.path.isfile(p)}
-    edited_since_reflect &= edited_files
 
-    return (knowledge_dir, len(read_files), len(edited_files), total_files, len(non_kn_edited_files),
-            tool_calls, reflected, len(edited_since_reflect), sorted(read_files), sorted(edited_files),
-            edited_since_reflect, compacted_at)
+    return knowledge_dir, total_files, sorted(read_files), sorted(edited_files)
 
-# The reflect? / curate? thresholds; the opencode bar (opencode/src/statusbar/) carries the same numbers.
+# The curate? thresholds; the opencode bar (opencode/src/statusbar/) carries the same numbers.
 # Why these: knowledge/decision-nudge-thresholds.md.
-DUP_RISK_TRIGGER = 8
 CURATE_DRIFT_TRIGGER = 25
 CURATE_MIN_AGE_S = 3 * 24 * 60 * 60
 
@@ -585,19 +497,8 @@ knowledge_repo_str = _render_repo_text(*knowledge_repo_render) if knowledge_repo
 
 kn_str = None
 if kn is not None:
-    knowledge_dir, n_read, n_edit, total_files, n_non_kn_edit, tool_calls, reflected, n_edit_since_reflect, read_files_list, edited_files_list, edited_since_reflect, compacted_at = kn
-
-    duration_min = (data.get("cost", {}).get("total_duration_ms") or 0) / 60000
-    if compacted_at:
-        try:
-            boundary = datetime.fromisoformat(compacted_at.replace("Z", "+00:00"))
-            duration_min = min(duration_min, (datetime.now(timezone.utc) - boundary).total_seconds() / 60)
-        except (AttributeError, TypeError, ValueError):
-            pass  # an unreadable time: keep the session's own duration
-    edits_trigger = n_non_kn_edit >= 8 and n_edit == 0
-    activity_trigger = tool_calls >= 45 and duration_min >= 30 and n_edit == 0
-    no_capture_trigger = not reflected and (edits_trigger or activity_trigger)
-    dup_risk_trigger = n_edit_since_reflect > DUP_RISK_TRIGGER
+    knowledge_dir, total_files, read_files_list, edited_files_list = kn
+    n_read, n_edit = len(read_files_list), len(edited_files_list)
     cur = curate_signal(knowledge_dir, total_files) if project_dir else None
     curate_trigger = bool(cur and cur[1])
 
@@ -607,10 +508,7 @@ if kn is not None:
     edit_num = f"\033[1m{n_edit}{RESET}"
     if session_key:
         rows_read = [(os.path.relpath(p, knowledge_dir), None, None) for p in read_files_list]
-        rows_edit = [
-            (os.path.relpath(p, knowledge_dir), "dirty" if p in edited_since_reflect else None, None)
-            for p in edited_files_list
-        ]
+        rows_edit = [(os.path.relpath(p, knowledge_dir), None, None) for p in edited_files_list]
         page_path = write_page(
             "knowledge", session_key, "Knowledge activity",
             [("Read", "read", rows_read), ("Edited", "edited", rows_edit)],
@@ -626,15 +524,6 @@ if kn is not None:
     edit_part = italic(edit_text)
     kn_line_parts = [read_part, edit_part] + ([knowledge_repo_str] if knowledge_repo_str else [])
     kn_str = f"{DIM}knowledge:{RESET} " + SEP.join(kn_line_parts)
-
-    if no_capture_trigger or dup_risk_trigger:
-        reasons = "+".join(r for r, on in (
-            ("edits", edits_trigger and not reflected),
-            ("activity", activity_trigger and not reflected),
-            ("dirtiness", dup_risk_trigger),
-        ) if on)
-        reflect_text = f"{Y}●{RESET} \033[1mreflect?{RESET} {DIM}({reasons}){RESET}"
-        kn_str += SEP + italic(reflect_text)
 
     if curate_trigger:
         kn_str += f"{SEP}{Y}●{RESET} \033[1mcurate?{RESET} {DIM}(dirtiness){RESET}"

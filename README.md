@@ -90,7 +90,7 @@ the 1.x bar, like Claude Code's status line; neither has the 1.x `session +A-D` 
 to three levels under the folder, each with branch, ahead/behind and +/- (click a repo for its changed files and
 diffs); a directory holding a `.statusline-ignore` file is skipped. Only in a folder with `knowledge/`: a blank row, a git row of its
 own when `knowledge/` is a repo (also inside a project repo), the read/edited counts `4 (100%) · 3 (75%)`, and the
-`reflect?` / `curate?` nudges. It shows no model, context or cost: opencode's own footer shows the context figure and
+`curate?` nudge. It shows no model, context or cost: opencode's own footer shows the context figure and
 its message labels the model. It needs a sidebar, so it is hidden in narrow terminals and in subagent sessions
 (`knowledge/opencode-port/decision-opencode-statusline-design.md`).
 
@@ -149,7 +149,7 @@ ln ~/agents-template/claude_code/reflect.md .claude/skills/reflect/SKILL.md
 
 **OpenCode:** included in "Setup — OpenCode" above.
 
-**Use:** Say "reflect" or use the skill tool to invoke it.
+**Use:** nothing to do: the contract has the agent run it before it compacts the conversation. Say "reflect" when you want one yourself, for example before typing `/compact` or closing a long session.
 
 ## Curate Skill
 
@@ -181,7 +181,7 @@ ln ~/agents-template/claude_code/KNOWLEDGE_ORG.md .claude/skills/knowledge-org/S
 
 ## Status Line
 
-`claude_code/statusline.py` — Claude Code status line script (knowledge-tree activity with reflect/curate nudges, git branch diffs, context %, model, rate-limit countdowns). Not installable via the plugin — `statusLine` is a user-level setting only, so it needs a manual symlink either way.
+`claude_code/statusline.py` — Claude Code status line script (knowledge-tree activity with a curate nudge, git branch diffs, context %, model, rate-limit countdowns). Not installable via the plugin — `statusLine` is a user-level setting only, so it needs a manual symlink either way.
 
 **If you have a manual clone** (Option B, or developing/testing this repo):
 ```bash

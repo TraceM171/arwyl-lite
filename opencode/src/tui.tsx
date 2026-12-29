@@ -5,7 +5,7 @@
 //   every folder:        one row per git repo under the folder (branch, ahead/behind, changes; click for the changed
 //                        files and diffs)
 //   only with knowledge/: a blank row, the knowledge repo when it is a repo of its own, the read/edited counts
-//                        `4 (100%) · 3 (75%)`, and the reflect? / curate? nudges
+//                        `4 (100%) · 3 (75%)`, and the curate? nudge
 // No model, context or cost: opencode's own footer shows the context figure and its message labels show the model.
 //
 // Unlike the server half (src/index.js), which is inert without a `knowledge/` folder, this half is not gated at

@@ -53,7 +53,7 @@ function fakeCtx(directory: string, messages: any[], claims?: any[]) {
     },
     data: {
       location: { default: () => ({ directory }) }, // no model list: the bar does not read one
-      session: { get: () => ({ time: { created: Date.now() - 60_000 } }), message: { sync: async () => {}, list: () => messages } },
+      session: { message: { sync: async () => {}, list: () => messages } },
     },
     ui: { slot: (claim: any) => void claims?.push(claim), dialog: { show() {}, set() {}, clear() {} } },
   } as any
@@ -83,7 +83,7 @@ assert.doesNotMatch(plainFrame, SESSION)
 assert.doesNotMatch(plainFrame, WORDS)
 assert.doesNotMatch(plainFrame, /reflect\?|curate\?/)
 
-// 2. A folder with knowledge/: repo, one blank row, then counts and the reflect? nudge (nine dirty edits).
+// 2. A folder with knowledge/: repo, one blank row, then the counts; nine edited files bring no nudge.
 const eight = Array.from({ length: 8 }, (_, i) => `knowledge/k${i}.md`)
 const withKnowledge = project("with-knowledge", { "src/a.js": "one\n", "knowledge/_basic.md": "# i\n", "knowledge/status.md": "# s\n", ...Object.fromEntries(eight.map((f) => [f, "x\n"])) })
 const messages = [
@@ -96,8 +96,7 @@ const kRows = rowsOf(knowledgeFrame)
 assert.equal(kRows[0], "● main ↑0↓0 +1-0")
 assert.equal(kRows[1], "", "the blank row, between the repo and the knowledge rows")
 assert.equal(kRows[2], "1 (10%) · 9 (90%)")
-assert.equal(kRows[3], "● reflect? (dirtiness)")
-assert.equal(kRows[4], "")
+assert.equal(kRows[3], "")
 assert.doesNotMatch(knowledgeFrame, SESSION)
 assert.doesNotMatch(knowledgeFrame, WORDS)
 
@@ -113,7 +112,8 @@ console.log("--- worst counts row, 38 cells wide ---\n" + bigFrame)
 const bigRows = rowsOf(bigFrame)
 assert.equal(bigRows[0], "● main ↑0↓0 +1-0")
 assert.ok(bigRows.includes("100 (100%) · 100 (100%)"))
-assert.ok(bigRows.includes("● reflect? (dirtiness)") && bigRows.includes("● curate? (dirtiness)"))
+assert.ok(bigRows.includes("● curate? (dirtiness)"))
+assert.doesNotMatch(bigFrame, /reflect\?/)
 assert.ok(bigRows.every((r) => [...r].length <= 38))
 assert.doesNotMatch(bigFrame, /…|\.\.\./)
 
