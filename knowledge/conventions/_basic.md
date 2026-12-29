@@ -10,6 +10,7 @@ The knowledge-tree conventions themselves — the six kinds, placement, and the 
 | `decision-taxonomy-kinds.md` | the six kinds — why, and the alternatives rejected |
 | `decision-retrievability.md` | retrievability as a second placement axis — why (preventive) |
 | `decision-agents-md-budget.md` | `AGENTS.md`'s 9,000-character budget is fixed — why it no longer gets raised |
+| `decision-reflect-before-compaction.md` | when `reflect` runs: by the agent, before it compacts; why there is no `reflect?` nudge, and the alternatives rejected |
 | `audit-2026-07-17-retrievability-burial-test.md` | the burial test: design, results, why it didn't reproduce |
 | `audit-2026-07-29-field-study-curate.md` | field study of the field-test consumer's first curate pass: 6 findings, what worked |
 | `audit-2026-08-29-field-study-mobile-app.md` | field study of a second consumer (mobile app): 1 confirmed gap (plan-slot / plan-completion), rule fixes in `0.1.25`, and what's working confirmed at N=2 |

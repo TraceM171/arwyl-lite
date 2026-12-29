@@ -18,9 +18,9 @@ Top to bottom (`src/statusbar/format.js` holds the text of every row; muted = la
   repo's row when `knowledge/` is a git repo of its own (no label, as in 1.x; also when the folder is itself a repo —
   the repo scan stops at a root that is one, so `knowledge/` is checked directly, and `.statusline-ignore` still opts
   it out), the counts `4 (100%) · 3 (75%)` (read, then edited, since the last compaction, each with its share of the tree; no words), and the
-  `● reflect? (reason)` / `● curate? (dirtiness)` nudges (when they show: `../decision-nudge-thresholds.md`).
+  `● curate? (dirtiness)` nudge (when it shows: `../decision-nudge-thresholds.md`).
 - **Clicks:** a repo row opens that repo's changed files with their diffs; the counts row opens the knowledge read and
-  edited lists (with a `dirty` marker).
+  edited lists.
 - **Never shown:** model, context, cost, rate-limit countdown, effort level. Context stays in opencode's own footer and
   the model in its message labels.
 
@@ -44,7 +44,7 @@ Top to bottom (`src/statusbar/format.js` holds the text of every row; muted = la
   to `append` puts it below that line. Exactly one claim exists, so the bar never shows twice.
 - **Every row fits 38 cells** (`ROW_BUDGET` in `format.js`): the panel is about 40 wide and opencode clips a longer
   row, drawing the ellipsis in white, which vanishes on a light theme. The 1.x counts row is short (`999 (100%) ·
-  999 (100%)` is 23 cells), so the earlier wording that overflowed is gone; a test measures the counts and nudge rows
+  999 (100%)` is 23 cells), so the earlier wording that overflowed is gone; a test measures the counts and the nudge row
   for the worst counts. A repo row depends on the branch and label length and is cut by the panel.
 - **Git is read asynchronously with git's stderr captured.** A synchronous call blocks the renderer on every
   refresh across several repos, and an inherited stderr writes onto the terminal and corrupts the screen (the
@@ -81,11 +81,8 @@ Top to bottom (`src/statusbar/format.js` holds the text of every row; muted = la
 - The bar shows only while the sidebar does: it is hidden in narrow terminals (about 120 columns) and in child
   sessions, which render no sidebar slot.
 - The footer does not scroll: the host pins it under the scrolling panels (it will not shrink), so many repos take
-  room from the MCP/todo panels above it. The bar is short now (the repos, five knowledge rows at most);
+  room from the MCP/todo panels above it. The bar is short now (the repos, four knowledge rows at most);
   cap the repo rows if a capture shows crowding.
-- Reflect/curate detection reads three forms (typed `/reflect`, the `skill` tool's `{id}`, a stored skill message).
-  A real 2.x session confirmed the `skill` tool form: `reflect?` cleared once the model loaded the skill and stayed
-  clear. The other two forms are unexercised.
 - Message data is read by polling every 3 seconds, git included.
 - Verified: a strict typecheck against the 2.5.1 plugin types, the pure logic under Node, a headless render of the
   component against a fake context (`audit-2026-12-16-opencode-2x-statusbar-port.md`), and, for the earlier layout, a

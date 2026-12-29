@@ -1,13 +1,13 @@
 # Status — Current State
 
-**As of 2026-12-26.**
+**As of 2026-12-29.**
 
 ## Current version
 
-`arwyl-lite` `0.1.32` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.6`
+`arwyl-lite` `0.1.33` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.6`
 (`arwyl-extras/.claude-plugin/plugin.json`). Both from marketplace `arwyl-lite-marketplace` → GitHub
 `TraceM171/arwyl-lite`, two `source` entries in one `.claude-plugin/marketplace.json`. The OpenCode 2.x packages:
-`opencode/package.json` `0.2.4`,
+`opencode/package.json` `0.2.5`,
 `arwyl-extras/opencode/package.json` `0.1.1`.
 
 On 2026-12-17 this machine's plugin cache held `arwyl-lite` `0.1.28` and `arwyl-extras` `0.3.6`, fetched by a manual
@@ -25,6 +25,7 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Recent changes
 
+- **2026-12-29** — `reflect?` is gone from both status lines; the contract tells the agent to run `reflect` before it compacts. `arwyl-lite` `0.1.33`, OpenCode `0.2.5`. `conventions/decision-reflect-before-compaction.md`.
 - **2026-12-26** — Both status lines count knowledge reads, edits and `reflect?` from the last completed compaction, not the whole session. `arwyl-lite` `0.1.32`, OpenCode `0.2.4`. `decision-nudge-thresholds.md`.
 - **2026-12-26** — `curate` prunes `status.md` and scripts its index check; `reflect`/`curate` follow a standing commit rule; decision premises are checked or marked. `arwyl-lite` `0.1.31`, OpenCode `0.2.3`. `conventions/audit-2026-12-26-field-study-rule-gaps.md`.
 - **2026-12-24** — Both status lines: `reflect?` above 8 knowledge files (was 2), `curate?` at 25 changed (was 10) and never within 3 days of a curate. `arwyl-lite` `0.1.30`, OpenCode `0.2.2`; pushed. `decision-nudge-thresholds.md`.
@@ -175,6 +176,7 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Open
 
+- Check from about 2027-01-12, in real use, how often the agent compacted without a `reflect` and whether anything was lost; a mechanism only if it was. `conventions/decision-reflect-before-compaction.md`.
 - Marketplace auto-update: this machine's checkout sat at 2026-09-08 through three months of pushes until a
   manual `/plugin marketplace update` — check its `/plugin` auto-update toggle against `decision-versioning.md`.
 - Re-verify `secret-capture` from the actual plugin cache path — `0.3.6` is now cached on this machine, but
@@ -186,7 +188,7 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
   `extras/decision-secret-capture-scope.md`.
 - OpenCode 2.x packages (on `main`, pushed; in daily use from 2026-12-17): seen on the real 2.5.1 install, per the
   agent-harness session — skills offered once and none in a folder without `knowledge/`, the `curate?` row, the `0.1.1`
-  dialog text. Still unseen: the contract after a compaction, and a real `reflect`/`curate` clearing its nudge. The
+  dialog text. Still unseen: a real `curate` clearing its nudge. The
   `sweep-secrets` backstop is out of scope (owner's call). `opencode-port/audit-2026-12-15-opencode-2x-port-review.md`.
 - `secret-capture` is categorically blocked by Claude Code's auto-mode classifier; confirmed working
   under manual mode. Auto-mode-with-allowlist specifically is untested, not known to fail.

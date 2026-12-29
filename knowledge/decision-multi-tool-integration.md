@@ -69,7 +69,7 @@ content, not just in path.
 - OpenCode carries the one mechanism that matters most to the rules: the character-budget check is
   `opencode/src/status-budget.js` — a from-scratch JS reimplementation of the Python hook's algorithm, not a
   shell-out, since the plugin already runs in-process and a subprocess per tool call is needless overhead
-  (`decision-mechanism-over-prose.md`). The status line's `reflect?`/`curate?` nudge and git/knowledge display
+  (`decision-mechanism-over-prose.md`). The status line's `curate?` nudge and git/knowledge display
   are the `opencode/` package's TUI half (`opencode-port/decision-opencode-statusline-design.md`;
   `opencode-port/audit-2026-09-12-opencode-statusline-feasibility.md` has the feature-by-feature breakdown). One
   `arwyl-extras` mechanism has no OpenCode counterpart yet: the `sweep-secrets` `Stop`-hook backstop —
