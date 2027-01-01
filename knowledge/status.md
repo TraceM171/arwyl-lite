@@ -1,13 +1,13 @@
 # Status — Current State
 
-**As of 2026-12-29.**
+**As of 2027-01-01.**
 
 ## Current version
 
-`arwyl-lite` `0.1.33` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.6`
+`arwyl-lite` `0.1.34` (`claude_code/.claude-plugin/plugin.json`); `arwyl-extras` `0.3.6`
 (`arwyl-extras/.claude-plugin/plugin.json`). Both from marketplace `arwyl-lite-marketplace` → GitHub
 `TraceM171/arwyl-lite`, two `source` entries in one `.claude-plugin/marketplace.json`. The OpenCode 2.x packages:
-`opencode/package.json` `0.2.5`,
+`opencode/package.json` `0.2.6`,
 `arwyl-extras/opencode/package.json` `0.1.1`.
 
 On 2026-12-17 this machine's plugin cache held `arwyl-lite` `0.1.28` and `arwyl-extras` `0.3.6`, fetched by a manual
@@ -25,6 +25,7 @@ consumer's actual version — see `stack.md` — trust the cache path or behavio
 
 ## Recent changes
 
+- **2027-01-01** — The contract opens with "Gather first, then work": by subject and by each kind of work, again after a compaction. Rule opened in time in 10 of 14 replays, 2 of 15 before. `arwyl-lite` `0.1.34`, OpenCode `0.2.6`. `conventions/decision-gather-first.md`.
 - **2026-12-29** — `reflect?` is gone from both status lines; the contract tells the agent to run `reflect` before it compacts. `arwyl-lite` `0.1.33`, OpenCode `0.2.5`. `conventions/decision-reflect-before-compaction.md`.
 - **2026-12-26** — Both status lines count knowledge reads, edits and `reflect?` from the last completed compaction, not the whole session. `arwyl-lite` `0.1.32`, OpenCode `0.2.4`. `decision-nudge-thresholds.md`.
 - **2026-12-26** — `curate` prunes `status.md` and scripts its index check; `reflect`/`curate` follow a standing commit rule; decision premises are checked or marked. `arwyl-lite` `0.1.31`, OpenCode `0.2.3`. `conventions/audit-2026-12-26-field-study-rule-gaps.md`.
