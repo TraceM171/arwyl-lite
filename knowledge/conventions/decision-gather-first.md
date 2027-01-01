@@ -1,6 +1,6 @@
 # The contract's first step is to gather, by subject and by kind of work
 
-**Status:** ACTIVE since 2027-01-01, on a branch until it lands
+**Status:** ACTIVE since 2027-01-01
 **Decision:** `AGENTS.md` and the OpenCode contract open every task with "Gather first, then work": write out what the task consists of (its subject, **each
 kind of work in it, however small a part**, and what limits it from outside), open everything the tree holds on each, whole, before planning or editing,
 keep gathering when the work meets something the first reads did not cover, and do it again after a compaction. It replaces "Proactive consultation".
