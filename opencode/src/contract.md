@@ -16,7 +16,7 @@ These files must be read in full, every session, before doing anything else (the
 
 ## Gather first, then work
 
-**Time and context spent gathering at the start are the cheapest part of a task.** A rule or fact the tree already holds and you did not open comes back as wrong work, a correction from the user and a second pass, each costing far more than the read. So the first step of any task, of any kind, is to gather all that applies; planning, answering and editing come after.
+**Time and context spent gathering at the start are the cheapest part of a task.** What the tree holds and you did not open comes back as wrong work, a correction and a second pass, each costing far more than reading. So the first step of any task is to gather all that applies; planning, answering and editing come after.
 
 Before the first change, write out what the task consists of, with the files the tree holds on each, and open them:
 
@@ -24,9 +24,9 @@ Before the first change, write out what the task consists of, with the files the
 2. **Each kind of work in it, however small a part** (code, tests, a screen, a release, a document). How this project wants each done is knowledge too, and the part most often skipped. Copying what is already there is no substitute: it may be older than the rule.
 3. **What limits it from outside:** cost, security, the user's preferences.
 
-For each: its domain's `_basic.md`, then every file listed there that could apply, and what those link to. Read them whole: a search or a slice finds only the rule you already know to look for. In doubt, open it. You are done when every item on the list is covered, not when you know enough to begin.
+For each: its domain's `_basic.md`, then every file it lists that could apply, and what those link to. Read them whole: a search or a slice finds only the rule you already know to look for. In doubt, open it. Start when the whole list is covered, not when you know enough to begin.
 
-**Gather again** when the work turns to a kind you have not read for, and after a compaction: it erases what you read, however complete its summary looks, so open the files for the work ahead again. Re-open `status.md` too if the task touches the running system.
+**Keep gathering as you work.** When you meet a part, a question or a kind of work the first reads missed, or are about to assume something, stop and look in the tree first. After a compaction, reopen the files for the work ahead (and `status.md`, if it touches the running system): it erases what you read, however complete its summary looks.
 
 ## Use real file tools for knowledge, not raw shell redirection
 
