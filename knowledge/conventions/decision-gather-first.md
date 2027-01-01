@@ -16,7 +16,7 @@ and do it again when the kind of work changes and after a compaction. It replace
 ## Limits
 
 - **Tested at the start of a session only.** Not tested: a task that turns to another kind of work hours in, which is how the observed miss happened.
-- A kind of work that is only a small part of a task is still missed about half the time (2 of 5).
+- A kind of work that is only a small part of a task is still missed often: in 3 of 5 replays of a screen change with a small test.
 
 ## Rejected
 
