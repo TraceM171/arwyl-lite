@@ -14,17 +14,19 @@ These files must be read in full, every session, before doing anything else (the
 
 **Transitive rule:** if any mandatory file above, or any file subsequently opened, explicitly marks another file as "always read" or "mandatory", treat that file as mandatory too and read it before acting. The mandatory set is a closure — follow it at runtime, do not wait to be told. (Example: `knowledge/.local/_basic.md` says "Always read `collab.md`" — so `collab.md` is mandatory by transitivity and must be read on the first turn.)
 
-## Proactive consultation (read as needed)
+## Gather first, then work
 
-Beyond the mandatory set, consult the rest of the knowledge tree **before acting, not after**. When a task touches a domain:
+**Time and context spent gathering at the start are the cheapest part of a task.** A rule or fact the tree already holds and you did not open comes back as wrong work, a correction from the user and a second pass, each costing far more than the read. So the first step of any task, of any kind, is to gather all that applies; planning, answering and editing come after.
 
-1. `status.md` is already mandatory reading (above) — but if the task touches the running system and it's been a while since you last looked at it this session (long conversation, resumed session, anything that could have pushed it out of view), re-open it. It is the snapshot of what is deployed, in flight, and recently changed. Stale assumptions about the system are the most common mistake.
-2. Open the domain's `_basic.md` next (e.g. `knowledge/services/_basic.md`, `knowledge/security/_basic.md`, `knowledge/operations/_basic.md`) — it tells you what the domain contains and the recommended read order inside it.
-3. Read the specific model / pattern / audit files in that domain that the task touches.
-4. Cross-reference anything linked from the mandatory reads and from any `_basic.md` you open — links are routing hints, not optional. This includes a cross-cutting decision (cost, security, a preference) that governs the task from *outside* its own domain: follow that specific pointer rather than assuming it's someone else's concern.
-5. Use the `knowledge-org` skill only when adding, moving, or restructuring knowledge files — not on every interaction.
+Before the first change, write out what the task consists of, with the files the tree holds on each, and open them:
 
-Do not wait to be asked. If a relevant file exists, open it — err toward opening it. The cost of a quick read is lower than the cost of acting on a stale assumption.
+1. **The subject:** the parts, features and past decisions it touches.
+2. **Each kind of work in it, however small a part** (code, tests, a screen, a release, a document). How this project wants each done is knowledge too, and the part most often skipped. Copying what is already there is no substitute: it may be older than the rule.
+3. **What limits it from outside:** cost, security, the user's preferences.
+
+For each: its domain's `_basic.md`, then every file listed there that could apply, and what those link to. Read them whole: a search or a slice finds only the rule you already know to look for. In doubt, open it. You are done when every item on the list is covered, not when you know enough to begin.
+
+**Gather again** when the work turns to a kind you have not read for, and after a compaction: it erases what you read, however complete its summary looks, so open the files for the work ahead again. Re-open `status.md` too if the task touches the running system.
 
 ## Use real file tools for knowledge, not raw shell redirection
 
