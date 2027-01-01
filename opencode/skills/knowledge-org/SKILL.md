@@ -266,7 +266,7 @@ The hard case is the third: a cross-cutting constraint (a budget rule, a style p
 
 Two mitigations, not exclusive: if the constraint is **always-relevant**, put its one-line pointer in a guaranteed-read file (`_basic.md`'s "key decisions", or `.local/_basic.md`); **link it from the task sites it governs** (a `status.md` Open item, a per-X file, the domain `_basic.md` where it'll be needed). Either way, spend guaranteed-read space economically — full text only for the genuinely always-on few, a pointer everywhere else; an oversized mandatory file stops being read carefully and can silently truncate.
 
-This is the write side. The knowledge-tree contract's consultation rules (injected by the `arwyl-lite` plugin) are the read side: follow cross-cutting pointers when a task could touch them, without bulk-reading the tree. And the mandatory set is itself a finite budget — the contract's transitive "always read" rule only grows it, so the bar for adding a file is "bears on essentially every session," not "this is important."
+This is the write side. The knowledge-tree contract's "Gather first, then work" (injected by the `arwyl-lite` plugin) is the read side: before starting, the reader opens what the tree holds on the subject, on each kind of work in the task, and on what limits it from outside — bounded by the task, not a bulk read of the tree. And the mandatory set is itself a finite budget — the contract's transitive "always read" rule only grows it, so the bar for adding a file is "bears on essentially every session," not "this is important."
 
 ### Recent-changes entries are pointers, not records
 

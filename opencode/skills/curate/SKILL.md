@@ -45,7 +45,7 @@ Never skip curate because it might be self-review. A compromised pass beats no p
 
 Do **not** go looking for a `KNOWLEDGE_ORG.md` file on disk: the org rules exist only as the `knowledge-org` skill, which the `arwyl-lite` plugin registers. There is no separate file to find, and guessing at a path wastes tool calls.
 
-The knowledge-tree contract (the mandatory reads and the consultation rules) is already in context: the `arwyl-lite` plugin adds it to every request.
+The knowledge-tree contract (the mandatory reads and the gathering rules) is already in context: the `arwyl-lite` plugin adds it to every request.
 
 ### 2. Inventory the entire tree
 
